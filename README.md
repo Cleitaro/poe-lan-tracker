@@ -16,7 +16,7 @@ The agent **only reads `Client.txt`**, the log file the game writes to disk, the
 ## Requirements
 
 - Python 3.10+ on the hub machine (and on each player PC, unless they use `poe-agent.exe` from the [releases](https://github.com/Cleitaro/poe-lan-tracker/releases/latest), see below)
-- Everyone on the same LAN (Wi-Fi and cable mixed is fine, as long as it's the same router and not a guest network).
+- Everyone on the same LAN (Wi-Fi and cable mixed is fine, as long as it's the same router and not a guest network), or some or all players online: see [Playing online](#playing-online).
 - **Run `allow_firewall.bat` once on every PC** (hub and players). It opens TCP 8765 and UDP 8766 for your local network only. Without it, Windows often blocks other PCs silently, especially when the network is set to "Public".
 
 ## Quick test without the game
@@ -46,7 +46,8 @@ Open http://localhost:8765. This starts a hub with five simulated players: three
 | `--character NAME` | pin the character to follow (default: automatic, see below). Can also be changed from the dashboard. |
 | `--log PATH` | path to `Path of Exile/logs/Client.txt` (or `Path of Exile 2/logs/Client.txt`) |
 | `--game poe1\|poe2\|auto` | which game this PC plays; saved. Default: from the log's folder and the area ids in it. With `poe2`, a saved PoE 1 log path is swapped for the PoE 2 one. |
-| `--hub HOST:PORT` | skip auto-discovery |
+| `--hub HOST:PORT` | skip auto-discovery (a join link works here too) |
+| `--join LINK` | online: the join link the host shared (`https://…/?key=…`); saved |
 
 ### Which character is followed
 
@@ -87,6 +88,37 @@ Uploaded TV sounds live in the `sounds/` folder next to `hub.py` (change it with
 2. Run `allow_firewall.bat` on the hub PC.
 3. Check the address. The hub prints every address it has at startup; `ipconfig` shows them too. Use the one of the adapter that is actually connected (Wi-Fi or Ethernet), not a VPN or "vEthernet" one.
 4. From the other PC, in PowerShell: `Test-NetConnection 192.168.1.115 -Port 8765` (with your hub's address). `TcpTestSucceeded : True` means the network is fine. If even `ping` fails, the router probably isolates Wi-Fi clients (guest network or "AP isolation"); put both PCs on the main network.
+
+## Playing online
+Players don't have to be on the same network. One PC runs the hub in **online mode**, and every player joins with a **join link**. LAN mode (the default) stays exactly as before, with no key.
+
+**What changes in online mode**
+- Everything needs the **room key**: the dashboard, the TV, the phones, the API, the agents. Without it you get a "Room key" page.
+- The hub prints a **join link** (`…/?key=abcd…`). Open it once in each browser: the key is remembered (a cookie) and taken out of the address bar, so you can share the address without the key.
+- Agents on the hub's own network still join on their own: the LAN beacon carries the key. So a night can mix LAN and remote players.
+- The key is saved in `hub_state.json`, so restarting the hub keeps the same join link. `python hub.py --online --new-key` makes a new key: the old link stops working, and open screens show the key page.
+
+**The host (easiest: a Cloudflare tunnel)**
+1. Once, on the hub PC only, install Cloudflare's free tunnel program: `winget install Cloudflare.cloudflared`. No account is needed, nothing to set up on the router, and the traffic is encrypted (HTTPS).
+2. Double-click **`start_hub_online.bat`** (or `python hub.py --online`). The hub opens a tunnel and prints:
+   - the **join link for everyone** (`https://….trycloudflare.com/?key=…`) and the agent command,
+   - a link for this network, and the room key.
+3. Send the join link to the players.
+
+The tunnel's address **changes each time the hub starts** (and if the tunnel drops, the hub opens a new one and prints a **NEW join link**). Send the new link; agents offer to paste it, browsers just open it. Cloudflare presents these free tunnels as meant for testing, with no uptime guarantee. They worked well in our tests (live updates, phones, agents), but if one misbehaves on the night, the other ways below work too.
+
+**Other ways to reach the hub** (give the address with `--public-url`; no tunnel is opened then):
+- **Tailscale** (free, every player installs it and joins the host's network): `python hub.py --online --public-url http://100.101.102.103:8765` with the hub PC's Tailscale address. Stable address, encrypted by Tailscale.
+- **Port forwarding** of TCP 8765 on the host's router to the hub PC: `--public-url http://<public IP>:8765`. No extra software, but the traffic (including the key) is **not encrypted**: prefer the other ways.
+
+Without cloudflared and without `--public-url`, online mode still works for this network only (the hub says how to fix that).
+
+**Each remote player**
+- Run the agent with the link: `poe-agent.exe --join "https://…/?key=…"` (or `python agent.py --join …`). On a first run without options, the agent also asks for the link (press Enter to look for a hub on the LAN instead). The link is saved in `agent_config.json`.
+- Open the same link in a browser for the dashboard.
+- If the hub can't be reached for 30 seconds, the agent offers to paste a new link (useful when the host restarts a tunnel and gets a new address). Events from the meantime are kept and sent when it reconnects.
+
+**Try it at home:** `python demo.py --online` runs the demo in online mode and prints the join link.
 
 ## Path of Exile 2
 The game is a **race setting** (gear → Race → Game): Path of Exile or Path of Exile 2. Everything follows it: the act columns, the lanes, the splits, the zones, the endgame, the leveling guide's pages. Changing it changes every screen; start a new race after (Race ▾ → Reset).
@@ -309,6 +341,9 @@ The hub gives each player a colour **and** a shape (circle, diamond, triangle, s
 - `agent.py`: log tailer and hub client (one per player)
 - `logparse.py`: Client.txt parser and player state
 - `hub.py`: server, websockets, LAN beacon, persistence
+- `access.py`: online mode (room key, join links, the key check on every page and API)
+- `tunnel.py`: online mode's Cloudflare quick tunnel (finds and runs `cloudflared`, restarts it)
+- `start_hub_online.bat`: the hub in online mode
 - `static/app/`: new dashboard (`index.html`, `css/`, `js/` with one file per view), no build step
 - `static/classic.html`: previous dashboard
 - `static/fonts/`: Inter and Cinzel (SIL Open Font License, see the OFL files), served by the hub so no internet is needed

@@ -2,12 +2,16 @@
 
     python demo.py            then open http://localhost:8765
     python demo.py --poe2     the same night in Path of Exile 2
+    python demo.py --online   online mode: everything needs the room key (the join link is printed)
 """
 import importlib.util
+import json
 import subprocess
 import sys
 import time
 from pathlib import Path
+
+import access
 
 BASE = Path(__file__).resolve().parent
 SIM = BASE / "sim"
@@ -29,6 +33,7 @@ POE2_CLASSES = {"Kolby": "Witch", "Mira": "Ranger", "Thorne": "Warrior", "Sable"
 
 def main() -> None:
     game = "poe2" if "--poe2" in sys.argv[1:] else "poe1"
+    online = "--online" in sys.argv[1:]
     if importlib.util.find_spec("aiohttp") is None:
         sys.exit(f"Missing library. Run first:\n  {Path(PY).name} -m pip install -r requirements.txt")
     SIM.mkdir(exist_ok=True)
@@ -36,8 +41,11 @@ def main() -> None:
         f.unlink()
     demo_state = SIM / "demo_state.json"      # never touches the real hub_state.json
     demo_state.unlink(missing_ok=True)
-    demo_state.write_text('{"settings": {"game": "%s"}}' % game, encoding="utf-8")
-    procs = [subprocess.Popen([PY, str(BASE / "hub.py"), "--no-beacon", "--state", str(demo_state)])]
+    key = access.new_key() if online else None
+    demo_state.write_text(json.dumps({"settings": {"game": game}, **({"key": key} if key else {})}),
+                          encoding="utf-8")
+    hub = [PY, str(BASE / "hub.py"), "--no-beacon", "--state", str(demo_state)]
+    procs = [subprocess.Popen(hub + (["--online"] if online else []))]
     time.sleep(1.5)
     for name, *_ in PLAYERS:
         (SIM / f"{name.lower()}.txt").touch()
@@ -59,9 +67,10 @@ def main() -> None:
     for name, *_ in PLAYERS:
         log = SIM / f"{name.lower()}.txt"
         procs.append(subprocess.Popen([PY, str(BASE / "agent.py"), "--player", name,
-                                       "--log", str(log), "--hub", "127.0.0.1:8765", "--no-save",
+                                       "--log", str(log), "--hub", access.join_link("http://127.0.0.1:8765", key),
+                                       "--no-save",
                                        "--game", game]))
-    print("\nDemo running — open http://localhost:8765  (Ctrl+C to stop)\n")
+    print(f"\nDemo running — open {access.join_link('http://localhost:8765', key)}  (Ctrl+C to stop)\n")
     try:
         while True:
             time.sleep(1)

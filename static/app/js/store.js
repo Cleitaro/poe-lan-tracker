@@ -133,10 +133,14 @@ export async function connect() {
   const open = () => {
     const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/view`);
     ws.onopen = () => { state.connected = true; document.body.classList.remove("offline"); changed(); };
-    ws.onclose = () => {
+    ws.onclose = async () => {
       state.connected = false;
       document.body.classList.add("offline");
       changed();
+      try {
+        // Online mode: a new room key (or a forgotten cookie) shows the key page instead.
+        if ((await fetch("/api/zones", { cache: "no-store" })).status === 401) { location.reload(); return; }
+      } catch { /* hub down: keep trying */ }
       setTimeout(open, 2000);
     };
     ws.onmessage = (m) => handle(JSON.parse(m.data));

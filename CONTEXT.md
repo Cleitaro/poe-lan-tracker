@@ -5,7 +5,7 @@
 
 ## 1. What it is
 
-A live dashboard for a **Path of Exile 1 or Path of Exile 2 LAN party league start**, with 3–6 players on the same network.
+A live dashboard for a **Path of Exile 1 or Path of Exile 2 LAN party league start**, with 3–6 players on the same network, or online (§7e).
 
 - **What it shows per character:** zone, act, level, class, deaths, time in zone and party grouping.
 - **Campaign race:** act and level splits, gaps, rankings and records.
@@ -41,7 +41,9 @@ A live dashboard for a **Path of Exile 1 or Path of Exile 2 LAN party league sta
 | `zones_poe2.json`, `endgame_poe2.json`, `mechanics_poe2.json`, `tools/build_poe2_data.py` | PoE 2 data from the repoe-fork/poe2 export (0.5.5 today): Acts 1–4 + "Interludes" (act 5, short "INT"), `end_after` = 4; trials and duplicate-layout zones in `extra`. |
 | `agent.py` | Tails Client.txt, parses it with logparse and sends state to the hub. `find_strand()` replays from the last `area "1_1_1"` (Twilight Strand) line, scanning up to 200 MB back. |
 | `logparse.py` | Parses Client.txt lines into player state and events. It also holds the per-player clock functions (`_empty_clock`, `set_cap`, `_tick`, `_start_clock`). |
-| `hub.py` | aiohttp server: routes, WebSockets, persistence, conflict resolution for character identification, summary updates. |
+| `hub.py` | aiohttp server: routes (`make_app()`), WebSockets, persistence, conflict resolution for character identification, summary updates. |
+| `access.py` | Online mode: room key (`new_key()`), join links (`join_link()`, `parse_hub()`), the key-check middleware and the "Room key" page. |
+| `tunnel.py`, `start_hub_online.bat` | Online mode: the Cloudflare quick tunnel (`Tunnel`, `find_cloudflared()`) and the hub's online launcher. |
 | `race.py` | `summary(players, start, zone_counts, since=None, clock=None)`: lanes, act/level splits, gaps, records. Also `personal_time()`. |
 | `moments.py` | `RaceRules`: highlights, "firsts"/"fastest", party merges, TV takeover queue. |
 | `settings.py` | `DEFAULTS` plus validation: TV scenes, takeovers, clock and sounds. |
@@ -65,7 +67,7 @@ A live dashboard for a **Path of Exile 1 or Path of Exile 2 LAN party league sta
 | `static/app/js/tv/scenes.js` | TV scenes: Race, Endgame and "The Night so far". |
 | `static/app/js/ui/settings.js`, `picker.js` | Settings dialog and the character picker. |
 | `static/app/css/*` | `tokens.css` (design tokens), `base.css`, `desktop.css`, `tv.css`, `phone.css`, `dialogs.css`. |
-| `tests/test_step2.py`, `tests/test_clock.py`, `tests/test_sounds.py`, `tests/test_guides.py`, `tests/test_poe2.py` | 64 unittest tests. Run them with `python3 -m unittest discover -s tests`. All pass. |
+| `tests/test_step2.py`, `tests/test_clock.py`, `tests/test_sounds.py`, `tests/test_guides.py`, `tests/test_poe2.py`, `tests/test_online.py` | 79 unittest tests. Run them with `python3 -m unittest discover -s tests`. All pass. |
 
 ## 4. Log parsing (Client.txt)
 
@@ -185,6 +187,18 @@ Decisions taken: keep both games, picked per race in the settings (`settings.gam
 - **Demo:** `demo.py --poe2` (simulator `--game poe2`).
 - **Launch day:** `py tools/build_poe2_data.py` on the hub PC (needs the export to have 1.0), then copy `zones_poe2.json` + `endgame_poe2.json` to every agent PC and restart. Before that, `G5_…`/`G6_…` zones are tracked as "Act 5 area" etc.
 
+## 7e. Online mode (latest feature)
+
+Decisions taken (Dec 4, 2026, GitHub issue #7): one hub for LAN and remote players together; "LAN mode" (default, unchanged, no key) and "Online mode"; provider-agnostic (Tailscale, a tunnel or port forwarding), with a built-in Cloudflare quick tunnel in phase 2 (`hub.py --online` starts `cloudflared` if installed, plus `start_hub_online.bat`); one room key for everything (a read-only spectator link maybe later); no "remote" badge; sounds on remote screens = issue #8.
+
+- **Key:** 12 characters (no 0/o/1/l/i), saved as `key` in the hub state file so a restart keeps the join link; `--new-key` replaces it. `Hub.key` is None in LAN mode; `Hub.go_online(public_url, new_key)`.
+- **Check (`access.middleware`):** everything but `/static/` needs the key: query `?key=`, header `X-Room-Key` (agents) or cookie `poe_key` (browsers: HttpOnly, SameSite=Lax, Secure behind HTTPS via `X-Forwarded-Proto`). A page opened with `?key=` sets the cookie and redirects to the same address without the key. Data routes answer 401; pages show the Room key page. The dashboard reloads to that page when its WebSocket closes and `/api/zones` answers 401 (key changed).
+- **Agent:** `--join LINK` (or `--hub`, or the first-run prompt) saves the link in `agent_config.json` as `hub`; `parse_hub()` turns `https` into `wss`. In online mode the beacon carries the key (the LAN is trusted). After 30 s without the hub (console only, not solo), it offers to paste a new link (a stdin thread). Events stay in `Agent.pending` until sent.
+- **Robustness:** each screen has its own send queue and sender task (`VIEW_BACKLOG` 300 messages, `SEND_TIMEOUT` 10 s): a slow phone never holds up the TV; a stuck one is dropped and reconnects. Agent sends go through `Hub.to_agent()` with the same timeout.
+- **Demo:** `demo.py --online`.
+- **Tunnel (phase 2, `tunnel.py`):** `hub.py --online` without `--public-url` runs `cloudflared tunnel --no-autoupdate --url http://localhost:<port>` when `find_cloudflared()` finds it (PATH, Program Files (x86)/Program Files/LOCALAPPDATA `cloudflared\cloudflared.exe`, or next to hub.py), reads the `https://….trycloudflare.com` address from its stderr (45 s timeout), keeps draining stderr, and starts a new tunnel 5 s after it stops (new address: the hub prints a "NEW Join link"). `start_hub_online.bat`. Without cloudflared the hub says to run `winget install Cloudflare.cloudflared` or give `--public-url`.
+- **Checked Dec 4 through a real quick tunnel:** WebSockets work (105 live messages in 10 s to a viewer), an agent connects over `wss` with the header, a phone browser gets the Secure cookie and the live dashboard, and killing cloudflared brings a new tunnel. Cloudflare documents quick tunnels as "testing" with no uptime guarantee and a 200 in-flight request limit (far above a LAN night).
+
 ## 8. Setup history and lessons
 
 - **Windows:** Python is installed via the `py` launcher. Run `py -m pip install -r requirements.txt` first. A missing aiohttp caused the first demo crash.
@@ -204,7 +218,8 @@ Decisions taken: keep both games, picked per race in the settings (`settings.gam
 3. **Remove `/classic`** once the v2 UI is validated in a real session.
 4. **Per-player sounds** (deferred from the sounds feature).
 5. **Leveling guide phase 3:** steps within an act, PoB import, overlay window.
-6. Anything new: features, tweaks, bugs found during rehearsal.
+6. **Online mode:** a real test with a friend outside the network (phone on 4G at least).
+7. Anything new: features, tweaks, bugs found during rehearsal.
 
 ## 10. How the user and Claude have worked
 
