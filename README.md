@@ -1,6 +1,6 @@
 # Exile LAN Tracker (Path of Exile 1 and 2)
 
-[![CI](https://github.com/OWNER/poe-lan-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/poe-lan-tracker/actions/workflows/ci.yml)
+[![CI](https://github.com/Cleitaro/poe-lan-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/Cleitaro/poe-lan-tracker/actions/workflows/ci.yml)
 
 A live dashboard for LAN league starts, from the first steps (the Twilight Strand, or the Riverbank in Path of Exile 2) to mapping. During the campaign it shows each player's level, class, current zone and act, time in zone, deaths, act split times, and who is in the same instance. In the endgame it shows map runs, tiers, boss attempts and where everyone's time goes. Updates appear in under a second.
 
