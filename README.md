@@ -15,7 +15,7 @@ The agent **only reads `Client.txt`**, the log file the game writes to disk, the
 
 ## Requirements
 
-- Python 3.10+ on the hub machine (and on each player PC, unless you build the `.exe`, see below)
+- Python 3.10+ on the hub machine (and on each player PC, unless they use `poe-agent.exe` from the [releases](https://github.com/Cleitaro/poe-lan-tracker/releases/latest), see below)
 - Everyone on the same LAN (Wi-Fi and cable mixed is fine, as long as it's the same router and not a guest network).
 - **Run `allow_firewall.bat` once on every PC** (hub and players). It opens TCP 8765 and UDP 8766 for your local network only. Without it, Windows often blocks other PCs silently, especially when the network is set to "Public".
 
@@ -143,7 +143,9 @@ The position is shown at **zone level**, which is more precise than "closest way
 
 ## Building a single .exe for players without Python
 
-Run `build_agent_exe.bat` on a Windows machine. It produces `dist\poe-agent.exe` (with the zone data of both games bundled). Give that file to the other players. After a PoE 2 data refresh, rebuild it.
+**Easiest:** download `poe-agent.exe` from the [latest release](https://github.com/Cleitaro/poe-lan-tracker/releases/latest). It is built automatically for every version tag. Each release also has a zip of the whole tracker.
+
+To build it yourself, run `build_agent_exe.bat` on a Windows machine. It produces `dist\poe-agent.exe` (with the zone data of both games bundled). Give that file to the other players. After a PoE 2 data refresh, rebuild it.
 
 ## Highlights and TV moments (hub)
 The hub decides what's worth attention, so every screen agrees:
