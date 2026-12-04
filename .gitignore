@@ -1,0 +1,27 @@
+# Never commit (from CLAUDE.md)
+hub_state.json
+solo_state.json
+agent_config.json
+/sim/
+/sounds/
+/guides/
+Client.txt
+
+# Build artefacts
+dist/
+build/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.spec
+
+# Python packaging
+*.egg-info/
+*.egg
+.venv/
+venv/
+.env
+
+# Claude Code local settings
+.claude/settings.local.json

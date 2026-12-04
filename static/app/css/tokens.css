@@ -1,0 +1,82 @@
+/* Exile LAN Tracker — design tokens (from the "UI redesign" Design canvas, v2 screens). */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(/static/fonts/inter-latin-wght-normal.woff2) format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(/static/fonts/inter-latin-ext-wght-normal.woff2) format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Cinzel";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url(/static/fonts/cinzel-latin-wght-normal.woff2) format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Cinzel";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url(/static/fonts/cinzel-latin-ext-wght-normal.woff2) format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  /* surfaces */
+  --bg: #0d0b09;
+  --bg-header: #110e0b;
+  --surface: #15110d;
+  --surface-2: #1a1510;
+  --surface-3: #1d1813;
+  --surface-hi: #2a2116;      /* highlighted cell (fastest split, active toggle) */
+  --line-soft: #221c15;
+  --line: #2a2219;
+  --line-strong: #3a3024;
+  --line-input: #4a4030;
+
+  /* text */
+  --text: #f1e7d3;
+  --text-2: #e4d6bd;
+  --muted: #a8997e;
+  --faint: #8a7c66;
+
+  /* accents */
+  --gold: #d8a94a;
+  --gold-bright: #f0c56a;
+  --on-gold: #17120c;
+  --danger: #ef8a7f;
+  --danger-bg: #5a2723;
+  --danger-surface: #1c1210;
+  --boss: #f0a77c;
+  --ok: #74c47a;
+
+  /* endgame time split */
+  --split-maps: #d8a94a;
+  --split-bosses: #c9675f;
+  --split-league: #5f9fd9;
+  --split-hideout: #6b5d4b;
+
+  /* type */
+  --font-ui: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Cinzel", Georgia, "Times New Roman", serif;
+
+  /* shape */
+  --radius-s: 5px;
+  --radius: 8px;
+  --radius-m: 10px;
+  --radius-l: 12px;
+  --radius-xl: 14px;
+  --touch: 44px;
+}

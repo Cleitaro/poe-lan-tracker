@@ -1,0 +1,20 @@
+{
+  "_comment": "NPC speaker (as written in Client.txt before the colon) -> mechanic label shown on map runs. Best effort: edit freely.",
+  "Einhar, Beastmaster": "Bestiary",
+  "Alva, Master Explorer": "Incursion",
+  "Niko, Master of the Depths": "Niko",
+  "Jun, Veiled Master": "Betrayal",
+  "Sister Cassia": "Blight",
+  "Oshabi": "Harvest",
+  "The Trialmaster": "Ultimatum",
+  "Strange Voice": "Delirium",
+  "Zana, Master Cartographer": "Zana",
+  "The Maven": "Maven",
+  "Sirus, Awakener of Worlds": "Sirus",
+  "The Shaper": "Shaper",
+  "The Elder": "Elder",
+  "Tujen, the Haggler": "Expedition",
+  "Rog, the Dealer": "Expedition",
+  "Gwennen, the Gambler": "Expedition",
+  "Dannig, Warrior Skald": "Expedition"
+}

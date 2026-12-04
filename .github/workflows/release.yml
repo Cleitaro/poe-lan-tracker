@@ -1,0 +1,75 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build-exe:
+    name: Build poe-agent.exe
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -r requirements.txt pyinstaller
+      - run: >-
+          python -m PyInstaller --onefile --name poe-agent
+          "--add-data=zones.json;."
+          "--add-data=endgame.json;."
+          "--add-data=mechanics.json;."
+          "--add-data=zones_poe2.json;."
+          "--add-data=endgame_poe2.json;."
+          "--add-data=mechanics_poe2.json;."
+          agent.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: poe-agent-exe
+          path: dist/poe-agent.exe
+
+  build-zip:
+    name: Build tracker zip
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          TAG="${GITHUB_REF_NAME}"
+          zip -r "poe-lan-tracker-${TAG}.zip" . \
+            --exclude ".git/*" \
+            --exclude "sim/*" \
+            --exclude "sounds/*" \
+            --exclude "guides/*" \
+            --exclude "dist/*" \
+            --exclude "build/*" \
+            --exclude "__pycache__/*" \
+            --exclude "*.pyc" \
+            --exclude "hub_state.json" \
+            --exclude "solo_state.json" \
+            --exclude "agent_config.json" \
+            --exclude "Client.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tracker-zip
+          path: "poe-lan-tracker-*.zip"
+
+  release:
+    name: Create GitHub Release
+    needs: [build-exe, build-zip]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - run: |
+          ZIP=$(ls artifacts/tracker-zip/poe-lan-tracker-*.zip)
+          gh release create "${{ github.ref_name }}" \
+            --repo "${{ github.repository }}" \
+            --generate-notes \
+            "artifacts/poe-agent-exe/poe-agent.exe" \
+            "$ZIP"
+        env:
+          GH_TOKEN: ${{ github.token }}

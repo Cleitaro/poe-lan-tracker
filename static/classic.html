@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exile LAN Tracker</title>
+<style>
+  :root {
+    --bg: #0d0b09; --panel: #17130f; --panel2: #1f1a14; --line: #3a3024;
+    --text: #e8dcc6; --dim: #8f806a; --gold: #d8a94a; --red: #d0544e; --ok: #74c47a;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 15px; background: var(--bg); }
+  html.tv { font-size: 19px; }
+  body { margin: 0; background: radial-gradient(ellipse at top, #1d1610 0%, var(--bg) 60%) fixed;
+         color: var(--text); font: 1rem/1.35 "Segoe UI", system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 1.2rem; padding: .7rem 1.2rem;
+           border-bottom: 1px solid var(--line); background: #120f0c; flex-wrap: wrap; }
+  h1 { margin: 0; font: 600 1.3rem/1 Georgia, "Times New Roman", serif; color: var(--gold);
+       letter-spacing: .08em; text-transform: uppercase; }
+  .clock { font: 600 1.6rem/1 ui-monospace, Consolas, monospace; color: var(--text); }
+  .clock small { display: block; font: .7rem system-ui; color: var(--dim); letter-spacing: .1em;
+                 text-transform: uppercase; }
+  .spacer { flex: 1; }
+  .hub { color: var(--dim); font-size: .85rem; }
+  .hub b { color: var(--text); }
+  button { background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+           padding: .35rem .7rem; border-radius: 4px; cursor: pointer; font: inherit; font-size: .85rem; }
+  button:hover { border-color: var(--gold); }
+  .conn { width: .6rem; height: .6rem; border-radius: 50%; background: var(--red); display: inline-block; }
+  .conn.on { background: var(--ok); }
+  main { padding: 1rem 1.2rem; display: grid; gap: 1rem; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: .8rem; }
+  h2 { margin: 0 0 .6rem; font: 600 .8rem system-ui; letter-spacing: .14em; text-transform: uppercase;
+       color: var(--dim); }
+
+  /* player cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .8rem; }
+  .card { background: var(--panel2); border: 1px solid var(--line); border-left: 4px solid var(--c);
+          border-radius: 5px; padding: .7rem .8rem; position: relative; }
+  .card.off { opacity: .45; }
+  .card .top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .card .name { font-weight: 700; font-size: 1.15rem; color: var(--c); }
+  .card .char { color: var(--dim); font-size: .8rem; }
+  .card .lvl { text-align: right; font: 700 2rem/1 Georgia, serif; }
+  .card .lvl small { display: block; font: .65rem system-ui; color: var(--dim); letter-spacing: .1em; }
+  .card .zone { margin-top: .5rem; font-weight: 600; }
+  .card .meta { color: var(--dim); font-size: .8rem; display: flex; gap: .7rem; flex-wrap: wrap; }
+  .badge { display: inline-block; font-size: .72rem; padding: .05rem .4rem; border-radius: 3px;
+           background: #2b2318; border: 1px solid var(--line); margin-top: .45rem; margin-right: .3rem; }
+  .badge.together { border-color: var(--gold); color: var(--gold); }
+  .badge.offline { border-color: var(--red); color: var(--red); }
+
+  /* campaign track */
+  .track { display: grid; grid-template-columns: 3.2rem 1fr; gap: 3px 6px; }
+  .act-label { color: var(--dim); font: 600 .8rem system-ui; display: flex; align-items: center; }
+  .act-label.has { color: var(--gold); }
+  .zones { display: flex; gap: 2px; min-height: 1.9rem; }
+  .z { flex: 1; min-width: 0; background: #211b14; border-radius: 2px; position: relative;
+       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 2px 0; }
+  .z.town { background: #2a2116; }
+  .z.wp::after { content: ""; position: absolute; top: 2px; right: 2px; width: 4px; height: 4px;
+                 transform: rotate(45deg); background: #5c87a8; }
+  .z.occ { background: #3a2e1d; }
+  .z .zn { font-size: .62rem; color: var(--dim); white-space: nowrap; overflow: hidden;
+           text-overflow: ellipsis; max-width: 100%; padding: 0 2px; }
+  .tok { width: 1.55rem; height: 1.55rem; border-radius: 50%; background: var(--c); color: #120f0c;
+         font: 700 .62rem/1.55rem system-ui; text-align: center; box-shadow: 0 0 0 2px #120f0c;
+         flex: none; }
+  .tok.off { opacity: .35; }
+  .endgame { display: flex; gap: .8rem; flex-wrap: wrap; align-items: center; min-height: 1.9rem; }
+  .endgame .eg { display: flex; align-items: center; gap: .35rem; font-size: .85rem; }
+
+  /* bottom */
+  .bottom { display: grid; grid-template-columns: 3fr 2fr; gap: 1rem; }
+  @media (max-width: 900px) { .bottom { grid-template-columns: 1fr; } }
+  table { border-collapse: collapse; width: 100%; font: .82rem ui-monospace, Consolas, monospace; }
+  th, td { padding: .3rem .35rem; text-align: right; border-bottom: 1px solid #2a2219; }
+  th { color: var(--dim); font: 600 .7rem system-ui; letter-spacing: .08em; }
+  th:first-child, td:first-child { text-align: left; font-family: system-ui; }
+  td.best { color: var(--gold); font-weight: 700; }
+  td.none { color: #4a3f31; }
+  .feed { max-height: 22rem; overflow-y: auto; font-size: .85rem; }
+  html.tv .feed { max-height: 16rem; }
+  .ev { display: flex; gap: .5rem; padding: .18rem 0; border-bottom: 1px solid #221c15; }
+  .ev time { color: var(--dim); font-family: ui-monospace, Consolas, monospace; font-size: .75rem; padding-top: .1rem; }
+  .ev .who { font-weight: 700; color: var(--c); }
+  .ev.death .txt { color: var(--red); }
+  .ev.act .txt { color: var(--gold); font-weight: 600; }
+  .ev.zone { opacity: .6; }
+  .opts { float: right; font-size: .75rem; color: var(--dim); font-weight: 400; letter-spacing: 0; text-transform: none; }
+  html.tv .ctl { display: none; }
+  main > * { order: 2; }
+  main > :first-child { order: 0; }
+  main > .bottom { order: 4; }
+  #endgameSec { order: 3; }
+  main.eg-first #endgameSec { order: 1; }
+  .tier { display: inline-block; min-width: 2.1rem; text-align: center; font: 700 .72rem/1.3 ui-monospace, Consolas, monospace;
+          padding: 0 .3rem; border-radius: 3px; background: #2a2219; color: #e8e8e8; border: 1px solid #4a4030; }
+  .tier.t2 { color: #f0d060; border-color: #6a5a20; }
+  .tier.t3 { color: #ff6a5a; border-color: #6a2a20; }
+  .tier.t4 { color: #c58cff; border-color: #503070; }
+  .tier.boss { color: #ff9a6a; border-color: #8a3a20; background: #2a1510; }
+  .eg-table td, .eg-table th { vertical-align: middle; }
+  .eg-table td.now { text-align: left; font-family: system-ui; white-space: nowrap; }
+  .runs { display: flex; gap: 3px; flex-wrap: wrap; justify-content: flex-start; }
+  .run { font: .68rem ui-monospace, Consolas, monospace; background: #211b14; border: 1px solid #33291e; border-radius: 3px;
+         padding: 1px 4px; white-space: nowrap; }
+  .run.dead { border-color: #6a2a26; }
+  .mech { font: 600 .6rem system-ui; color: #9fc4dd; margin-left: 3px; }
+  .bar { display: flex; height: .55rem; border-radius: 3px; overflow: hidden; background: #211b14; min-width: 7rem; }
+  .bar span { display: block; height: 100%; }
+  .legend { float: right; font: .7rem system-ui; color: var(--dim); letter-spacing: 0; text-transform: none; font-weight: 400; }
+  .legend i { display: inline-block; width: .6rem; height: .6rem; border-radius: 2px; margin: 0 .2rem 0 .6rem; vertical-align: -1px; }
+  .egline { margin-top: .35rem; font-size: .82rem; display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+  .tabs { float: right; letter-spacing: 0; text-transform: none; }
+  .tabs button { padding: .1rem .5rem; font-size: .72rem; }
+  .tabs button.on { border-color: var(--gold); color: var(--gold); }
+  .pick { background: none; border: 0; padding: 0 0 0 .3rem; color: var(--dim); text-decoration: underline dotted;
+          cursor: pointer; font-size: .75rem; }
+  .pick:hover { color: var(--gold); }
+  .mode { font-size: .65rem; letter-spacing: .06em; text-transform: uppercase; color: #6f6352; margin-left: .3rem; }
+  .badge.conflict { border-color: var(--red); color: #fff; background: #5a1f1c; }
+  #picker { position: fixed; z-index: 10; background: #1c1712; border: 1px solid var(--gold); border-radius: 6px;
+            padding: .5rem; min-width: 16rem; box-shadow: 0 8px 30px #000a; display: none; }
+  #picker h3 { margin: 0 0 .4rem; font: 600 .75rem system-ui; color: var(--dim); letter-spacing: .08em; text-transform: uppercase; }
+  #picker button { display: block; width: 100%; text-align: left; margin: .2rem 0; }
+  #picker button.on { border-color: var(--gold); color: var(--gold); }
+  #picker small { color: var(--dim); }
+  .ev.follow .txt { color: #9fc4dd; }
+  .ev.boss .txt { color: #ff9a6a; font-weight: 600; }
+  .ev.map { opacity: .75; }
+  .empty { color: var(--dim); font-style: italic; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Exile LAN Tracker</h1>
+  <div class="clock"><small>Race time</small><span id="clock">--:--:--</span></div>
+  <div class="spacer"></div>
+  <div class="hub"><span class="conn" id="conn"></span> <span id="online">0</span> online · <b id="hubUrl"></b></div>
+  <div class="ctl">
+    <button id="btnStart" title="Set race start to now">Start race now</button>
+    <button id="btnAuto" title="Race starts when the first player enters Act 1">Auto start</button>
+    <button id="btnReset" title="Remove offline players, clear events and reset the race clock">Reset</button>
+    <button id="btnTv">TV mode</button>
+  </div>
+</header>
+<main>
+  <section><div class="cards" id="cards"><div class="empty">Waiting for agents…</div></div></section>
+  <section id="endgameSec" style="display:none">
+    <h2>Endgame
+      <span class="legend"><i style="background:var(--gold)"></i>maps<i style="background:#d0544e"></i>bosses<i style="background:#5f9fd9"></i>league<i style="background:#5a4e40"></i>hideout</span></h2>
+    <div id="endgame"></div>
+  </section>
+  <section>
+    <h2>Campaign</h2>
+    <div class="track" id="track"></div>
+  </section>
+  <div class="bottom">
+    <section><h2><span id="splitsTitle">Act splits</span>
+      <span class="tabs"><button data-tab="acts" class="on">Acts</button><button data-tab="levels">Levels</button></span></h2>
+      <div id="splits"></div></section>
+    <section>
+      <h2>Events
+        <span class="opts ctl"><label><input type="checkbox" id="showZones"> zone changes</label>
+        · <a href="#" id="clearFeed" style="color:inherit">clear</a></span></h2>
+      <div class="feed" id="feed"></div>
+    </section>
+  </div>
+</main>
+<div id="picker"></div>
+<script>
+const params = new URLSearchParams(location.search);
+if (params.has("tv")) document.documentElement.classList.add("tv");
+
+let layout = [];            // [{act, zones:[...]}]
+let players = {};           // name -> record
+let events = [];
+let race = {};
+let offset = 0;             // server clock - local clock (s)
+let showZones = localStorageGet("showZones") === "1";
+document.getElementById("showZones").checked = showZones;
+
+function localStorageGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+function localStorageSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+const now = () => Date.now() / 1000 + offset;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const initials = n => (n || "?").replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "?";
+function dur(s) {
+  if (s == null || !isFinite(s)) return "--";
+  s = Math.max(0, Math.floor(s));
+  const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60;
+  return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0");
+}
+const live = (base, from, prefix = "") =>
+  `<span data-base="${base || 0}" data-from="${from || ""}" data-prefix="${prefix}">${prefix}${dur((base || 0) + (from ? now() - from : 0))}</span>`;
+function tierClass(t) { return !t ? "" : t >= 17 ? "t4" : t >= 11 ? "t3" : t >= 6 ? "t2" : "t1"; }
+function tierBadge(run) {
+  if (!run) return "";
+  if (run.kind === "boss") return '<span class="tier boss">BOSS</span>';
+  return `<span class="tier ${tierClass(run.tier)}">${run.tier ? "T" + run.tier : "lvl " + run.area_level}</span>`;
+}
+const runTitle = r => r.kind === "boss" ? (r.label || r.name) : r.name;
+const runTime = r => (r.time_in || 0) + (r.stint_start ? now() - r.stint_start : 0);
+function inEndgame(p) {
+  const st = p.state || {}, eg = st.endgame || {};
+  return !!(st.act_reached?.["11"] || eg.runs_total || eg.current);
+}
+const hhmm = t => new Date((t - offset) * 1000).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
+
+// ------------------------------------------------------------------ rendering
+function zoneLine(st) {
+  const z = st.zone;
+  if (!z) return {zone: "—", meta: []};
+  const meta = [];
+  if (z.act >= 1 && z.act <= 10) meta.push("Act " + z.act);
+  else if (z.kind === "map") meta.push(z.tier ? "Tier " + z.tier + " map" : "Map");
+  else if (z.kind === "boss") meta.push("Boss: " + (z.label || z.name));
+  else if (z.kind === "league") meta.push(z.label || "League");
+  else if (z.kind === "hideout") meta.push("Hideout");
+  else if (z.act === 11) meta.push("Endgame");
+  if (z.area_level) meta.push("area lvl " + z.area_level);
+  return {zone: z.name, meta};
+}
+
+function renderCards() {
+  const el = document.getElementById("cards");
+  const list = Object.values(players).sort(sortPlayers);
+  if (!list.length) { el.innerHTML = '<div class="empty">Waiting for agents…</div>'; return; }
+  el.innerHTML = list.map(p => {
+    const st = p.state || {};
+    const {zone, meta} = zoneLine(st);
+    const badges = [];
+    if (!p.online) badges.push('<span class="badge offline">offline</span>');
+    if (p.conflict) badges.push(`<span class="badge conflict" title="Both PCs follow the same character. Use “change” to pick yours.">⚠ ${esc(p.conflict.character)} also followed by ${esc(p.conflict.with.join(", "))}</span>`);
+    if (p.together && p.together.length) badges.push(`<span class="badge together">⚔ with ${esc(p.together.join(", "))}</span>`);
+    if (st.zone && st.zone.town) badges.push('<span class="badge">in town</span>');
+    if (st.last_waypoint && st.zone && !st.zone.waypoint && st.zone.act <= 10) badges.push(`<span class="badge">WP: ${esc(st.last_waypoint)}</span>`);
+    return `<div class="card ${p.online ? "" : "off"}" style="--c:${p.color}">
+      <div class="top">
+        <div><div class="name">${esc(p.name)}</div>
+          <div class="char">${esc(st.character || "waiting for a level-up")}${st.class ? " · " + esc(st.class) : ""}<span class="mode">${st.follow_mode === "manual" ? "pinned" : "auto"}</span>${p.online ? `<button class="pick ctl" data-player="${esc(p.name)}">change</button>` : ""}</div></div>
+        <div class="lvl"><small>LEVEL</small>${st.character ? st.level : "—"}</div>
+      </div>
+      <div class="zone">${esc(zone)}</div>
+      <div class="meta">${meta.map(esc).join(" · ")}
+        ${st.zone ? live(0, st.zone.entered_at, "⏱ ") : "⏱ --"}
+        <span title="deaths">☠ ${st.deaths ?? 0}</span></div>
+      ${inEndgame(p) ? cardEndgame(st) : ""}
+      <div>${badges.join("")}</div>
+    </div>`;
+  }).join("");
+}
+
+function cardEndgame(st) {
+  const eg = st.endgame || {}, cur = eg.current;
+  let html = "";
+  if (cur) {
+    const inside = !!cur.stint_start;
+    html += `<div class="egline">${inside ? "" : '<span style="color:var(--dim)">last:</span>'}${tierBadge(cur)} ${esc(runTitle(cur))}
+      <span style="color:var(--dim)">${cur.stint_start ? live(cur.time_in, cur.stint_start, "⏱ ") : "⏱ " + dur(cur.time_in)}</span>
+      ${cur.deaths ? `<span style="color:var(--red)">☠ ${cur.deaths}</span>` : ""}
+      ${(cur.mechanics || []).map(m => `<span class="mech">${esc(m)}</span>`).join("")}</div>`;
+  }
+  const avg = eg.runs_total ? eg.map_time / eg.runs_total : null;
+  html += `<div class="meta">Maps ${eg.runs_total || 0} · avg ${dur(avg)} · best ${eg.highest_tier ? "T" + eg.highest_tier : "—"}${eg.boss_attempts ? " · bosses " + eg.boss_attempts : ""}</div>`;
+  return html;
+}
+
+function progressKey(p) {
+  const z = p.state && p.state.zone;
+  if (!z) return -1;
+  const act = z.act || 0;
+  return act * 1000 + (z.index >= 0 ? z.index : 999) + (p.state.level || 0) / 1000;
+}
+function sortPlayers(a, b) { return progressKey(b) - progressKey(a) || a.name.localeCompare(b.name); }
+
+function tok(p) {
+  return `<div class="tok ${p.online ? "" : "off"}" style="--c:${p.color}" title="${esc(p.name)} — lvl ${p.state?.level ?? "?"}">${esc(initials(p.name))}</div>`;
+}
+
+function renderTrack() {
+  const byZone = {}, endgame = [];
+  for (const p of Object.values(players)) {
+    const z = p.state && p.state.zone;
+    if (!z) continue;
+    if (z.act >= 1 && z.act <= 10 && z.index >= 0) (byZone[z.id] ||= []).push(p);
+    else endgame.push(p);
+  }
+  let html = "";
+  for (const a of layout) {
+    const has = a.zones.some(z => byZone[z.id]);
+    html += `<div class="act-label ${has ? "has" : ""}">Act ${a.act}</div><div class="zones">`;
+    for (const z of a.zones) {
+      const ps = byZone[z.id] || [];
+      const cls = ["z", z.town ? "town" : "", z.waypoint ? "wp" : "", ps.length ? "occ" : ""].join(" ");
+      html += `<div class="${cls}" title="${esc(z.name)}${z.waypoint ? " (waypoint)" : ""} — lvl ${z.level}">`
+        + ps.map(tok).join("")
+        + (ps.length ? `<div class="zn">${esc(z.name.replace(/^The /, ""))}</div>` : "")
+        + `</div>`;
+    }
+    html += "</div>";
+  }
+  html += `<div class="act-label ${endgame.length ? "has" : ""}">End</div><div class="endgame">`
+    + (endgame.length ? endgame.map(p => { const z = p.state.zone; const badge = z.kind === "map" ? tierBadge({kind: "map", tier: z.tier, area_level: z.area_level}) + " " : z.kind === "boss" ? tierBadge({kind: "boss"}) + " " : "";
+      return `<div class="eg">${tok(p)} ${badge}${esc(z.kind === "boss" ? (z.label || z.name) : z.kind === "league" ? (z.label + " · " + z.name) : z.name)}</div>`; }).join("")
+                      : '<span class="empty" style="font-size:.8rem">nobody yet</span>')
+    + "</div>";
+  document.getElementById("track").innerHTML = html;
+}
+
+let splitsTab = "acts";
+const LEVEL_COLS = [70, 75, 80, 85, 88, 90, 92, 94, 96, 98, 100];
+function renderSplits() {
+  const start = race.effective_start;
+  const levels = splitsTab === "levels";
+  const cols = levels ? LEVEL_COLS : [1,2,3,4,5,6,7,8,9,10,11];
+  const field = levels ? "level_reached" : "act_reached";
+  document.getElementById("splitsTitle").textContent = levels ? "Level splits" : "Act splits";
+  const list = Object.values(players).sort(sortPlayers);
+  if (!list.length) { document.getElementById("splits").innerHTML = '<div class="empty">No data yet</div>'; return; }
+  const best = {};
+  for (const c of cols) {
+    const vals = list.map(p => p.state?.[field]?.[c]).filter(Boolean);
+    if (vals.length) best[c] = Math.min(...vals);
+  }
+  let html = "<table><tr><th>Player</th>" + cols.map(c => `<th>${levels ? "L" + c : c === 11 ? "END" : "A" + c}</th>`).join("") + "</tr>";
+  for (const p of list) {
+    html += `<tr><td style="color:${p.color};font-weight:700">${esc(p.name)}</td>`;
+    for (const c of cols) {
+      const t = p.state?.[field]?.[c];
+      if (!t || !start) html += `<td class="none">${t ? hhmm(t) : "·"}</td>`;
+      else html += `<td class="${list.length > 1 && t === best[c] ? "best" : ""}">${dur(t - start)}</td>`;
+    }
+    html += "</tr>";
+  }
+  document.getElementById("splits").innerHTML = html + "</table>";
+}
+
+const BUCKETS = [["map", "var(--gold)"], ["boss", "#d0544e"], ["league", "#5f9fd9"], ["hideout", "#5a4e40"]];
+function timeSplit(st) {
+  const eg = st.endgame || {}, t = {...(eg.time_by || {})}, z = st.zone;
+  if (z && z.entered_at) {   // add the stint in progress
+    const cur = eg.current;
+    const b = cur && cur.stint_start ? cur.kind : (z.kind === "town" || z.kind === "hideout") ? "hideout"
+            : ["map", "boss", "league"].includes(z.kind) ? z.kind : null;
+    if (b) t[b] = (t[b] || 0) + Math.min(now() - z.entered_at, b === "hideout" ? 600 : 3600);
+  }
+  const total = BUCKETS.reduce((a, [k]) => a + (t[k] || 0), 0);
+  if (!total) return '<span class="empty" style="font-size:.75rem">—</span>';
+  const tip = BUCKETS.map(([k]) => `${k} ${dur(t[k] || 0)}`).join(" · ")
+    + Object.entries(eg.league_time || {}).map(([k, v]) => ` | ${k} ${dur(v)}`).join("");
+  return `<div class="bar" title="${esc(tip)}">` + BUCKETS.map(([k, c]) =>
+    t[k] ? `<span style="width:${(100 * t[k] / total).toFixed(1)}%;background:${c}"></span>` : "").join("") + "</div>";
+}
+function nowCell(p) {
+  const st = p.state || {}, z = st.zone, cur = st.endgame?.current;
+  if (!z) return "—";
+  if (!p.online) return '<span style="color:var(--dim)">offline</span>';
+  if (cur && cur.stint_start) return `${tierBadge(cur)} ${esc(runTitle(cur))} <span style="color:var(--dim)">${live(cur.time_in, cur.stint_start)}</span>`;
+  if (z.kind === "league") return `<span style="color:#5f9fd9">${esc(z.label || "")}</span> ${esc(z.name)}`;
+  if (z.kind === "hideout") return '<span style="color:var(--dim)">Hideout</span>';
+  return esc(z.name);
+}
+function renderEndgame() {
+  const list = Object.values(players).filter(inEndgame)
+    .sort((a, b) => (b.state.level - a.state.level) || ((b.state.endgame?.runs_total || 0) - (a.state.endgame?.runs_total || 0)));
+  const sec = document.getElementById("endgameSec");
+  sec.style.display = list.length ? "" : "none";
+  const total = Object.keys(players).length;
+  document.querySelector("main").classList.toggle("eg-first", list.length > 0 && list.length * 2 >= total);
+  if (!list.length) return;
+  let html = `<table class="eg-table"><tr><th>Player</th><th style="text-align:left">Now</th><th>Lvl</th><th>Maps</th><th>Avg</th>
+    <th>Maps/h</th><th>Best</th><th>☠ maps</th><th>Bosses</th><th>Time split</th><th style="text-align:left">Last runs</th></tr>`;
+  for (const p of list) {
+    const st = p.state, eg = st.endgame || {};
+    const avg = eg.runs_total ? eg.map_time / eg.runs_total : null;
+    const hours = eg.first_map_at ? Math.max(0.1, ((p.online ? now() : st.last_log_at) - eg.first_map_at) / 3600) : null;
+    const lastBoss = (eg.bosses || []).slice(-1)[0];
+    const runs = (eg.runs || []).slice(-8).reverse().map(r =>
+      `<span class="run ${r.deaths ? "dead" : ""}" title="${esc(r.name)} — ${dur(r.time_in)}${r.deaths ? ", " + r.deaths + " death(s)" : ""}${r.mechanics?.length ? " — " + esc(r.mechanics.join(", ")) : ""}">`
+      + `<b class="tier ${tierClass(r.tier)}" style="border:0;background:none;padding:0;min-width:0">${r.tier ? "T" + r.tier : "·"}</b> ${dur(r.time_in)}${r.deaths ? " ☠" : ""}</span>`).join("");
+    html += `<tr><td style="color:${p.color};font-weight:700">${esc(p.name)}</td>
+      <td class="now">${nowCell(p)}</td>
+      <td>${st.level ?? "?"}</td><td>${eg.runs_total || 0}</td><td>${dur(avg)}</td>
+      <td>${hours && eg.runs_total ? (eg.runs_total / hours).toFixed(1) : "--"}</td>
+      <td>${eg.highest_tier ? `<span class="tier ${tierClass(eg.highest_tier)}">T${eg.highest_tier}</span>` : "--"}</td>
+      <td>${eg.map_deaths || 0}</td>
+      <td title="${esc((eg.bosses || []).map(b => b.label + (b.deaths ? " ☠" + b.deaths : "")).join(", "))}">${eg.boss_attempts || 0}${lastBoss ? ` <span style="color:var(--dim);font-family:system-ui">· ${esc(lastBoss.label)}</span>` : ""}</td>
+      <td>${timeSplit(st)}</td>
+      <td><div class="runs">${runs || '<span class="empty" style="font-size:.75rem">none yet</span>'}</div></td></tr>`;
+  }
+  document.getElementById("endgame").innerHTML = html + "</table>";
+}
+
+function renderFeed() {
+  const list = events.filter(e => showZones || e.kind !== "zone").slice(-120).reverse();
+  document.getElementById("feed").innerHTML = list.length ? list.map(e =>
+    `<div class="ev ${e.kind}" style="--c:${e.color}"><time>${hhmm(e.ts)}</time>
+      <div><span class="who">${esc(e.player)}</span> <span class="txt">${e.kind === "death" ? "☠ " : ""}${esc(e.text)}</span></div></div>`
+  ).join("") : '<div class="empty">Nothing yet</div>';
+}
+
+function renderHeader() {
+  const online = Object.values(players).filter(p => p.online).length;
+  document.getElementById("online").textContent = online;
+  tick();
+}
+function tick() {
+  const s = race.effective_start;
+  document.getElementById("clock").textContent = s ? dur(now() - s) : "--:--:--";
+  for (const el of document.querySelectorAll("[data-from]")) {
+    const from = parseFloat(el.dataset.from), base = parseFloat(el.dataset.base) || 0;
+    el.textContent = el.dataset.prefix + dur(base + (from ? now() - from : 0));
+  }
+}
+function renderAll() { renderHeader(); renderCards(); renderEndgame(); renderTrack(); renderSplits(); renderFeed(); }
+setInterval(() => renderEndgame(), 15000);   // refresh time-split bars
+let pending = false;
+function scheduleRender() { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; renderAll(); }); } }
+setInterval(tick, 1000);
+
+// ------------------------------------------------------------------ data
+function connect() {
+  const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/view");
+  ws.onopen = () => document.getElementById("conn").classList.add("on");
+  ws.onclose = () => { document.getElementById("conn").classList.remove("on"); setTimeout(connect, 2000); };
+  ws.onmessage = m => {
+    const d = JSON.parse(m.data);
+    if (d.type === "full") {
+      offset = d.server_time - Date.now() / 1000;
+      players = {}; for (const p of d.players) players[p.name] = p;
+      events = d.events; race = d.race;
+      document.getElementById("hubUrl").textContent = d.hub_url.replace("http://", "");
+    } else if (d.type === "player") players[d.player.name] = d.player;
+    else if (d.type === "event" && d.replace) { const i = events.findIndex(e => e.id === d.event.id); if (i >= 0) events[i] = d.event; }
+    else if (d.type === "event") { events.push(d.event); if (events.length > 300) events.shift(); }
+    else if (d.type === "race") race = d.race;
+    scheduleRender();
+  };
+}
+async function race_(action) {
+  await fetch("/api/race", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({action})});
+}
+document.getElementById("btnStart").onclick = () => { if (confirm("Set the race start to now?")) race_("start"); };
+document.getElementById("btnAuto").onclick = () => race_("auto");
+for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => {
+  splitsTab = b.dataset.tab;
+  for (const x of document.querySelectorAll(".tabs button")) x.classList.toggle("on", x === b);
+  renderSplits();
+};
+// ------------------------------------------------------------------ character picker
+const picker = document.getElementById("picker");
+function openPicker(btn) {
+  const p = players[btn.dataset.player]; if (!p) return;
+  const st = p.state || {}, manual = st.follow_mode === "manual";
+  const seen = st.seen || [];
+  picker.innerHTML = `<h3>Character followed for ${esc(p.name)}</h3>`
+    + `<button data-char="" class="${manual ? "" : "on"}">Automatic <small>— the character that levels most in this log</small></button>`
+    + seen.map(c => `<button data-char="${esc(c.name)}" class="${manual && st.character === c.name ? "on" : ""}">${esc(c.name)}
+        <small>${esc(c.class || "?")} lvl ${c.level} · ${c.recent} recent level-ups${c.excluded ? " · probably another PC's" : ""}</small></button>`).join("")
+    + (seen.length ? "" : '<div class="empty" style="font-size:.8rem;margin:.3rem 0">No character seen yet: names appear after the first level-up.</div>')
+    + `<input id="pickName" placeholder="…or type a name" style="width:100%;margin-top:.3rem;background:#120f0c;color:var(--text);border:1px solid var(--line);padding:.3rem;border-radius:4px">`;
+  const r = btn.getBoundingClientRect();
+  picker.style.display = "block";
+  picker.style.left = Math.min(r.left, innerWidth - picker.offsetWidth - 10) + "px";
+  picker.style.top = Math.min(r.bottom + 6, innerHeight - picker.offsetHeight - 10) + "px";
+  const choose = async name => {
+    picker.style.display = "none";
+    const res = await fetch("/api/character", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({player: p.name, character: name || null})});
+    if (!res.ok) alert(await res.text());
+  };
+  for (const b of picker.querySelectorAll("button")) b.onclick = () => choose(b.dataset.char);
+  const inp = picker.querySelector("#pickName");
+  inp.onkeydown = e => { if (e.key === "Enter" && inp.value.trim()) choose(inp.value.trim()); };
+}
+document.addEventListener("click", e => {
+  const btn = e.target.closest(".pick");
+  if (btn) { e.stopPropagation(); openPicker(btn); return; }
+  if (!picker.contains(e.target)) picker.style.display = "none";
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") picker.style.display = "none"; });
+
+document.getElementById("btnTv").onclick = () => document.documentElement.classList.toggle("tv");
+document.getElementById("btnReset").onclick = () => {
+  if (confirm("Remove offline players, clear all events and reset the race clock to auto?")) race_("reset_all");
+};
+document.getElementById("clearFeed").onclick = e => { e.preventDefault(); race_("clear_events"); };
+document.getElementById("showZones").onchange = e => { showZones = e.target.checked; localStorageSet("showZones", showZones ? "1" : "0"); renderFeed(); };
+
+fetch("/api/zones").then(r => r.json()).then(l => { layout = l; connect(); scheduleRender(); });
+</script>
+</body>
+</html>

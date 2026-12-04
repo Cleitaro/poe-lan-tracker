@@ -1,0 +1,1442 @@
+{
+ "CharacterSelect": {
+  "name": "Character Select",
+  "kind": "other"
+ },
+ "PersonalHideout": {
+  "name": "Your Hideout",
+  "kind": "hideout"
+ },
+ "GuildHideout__": {
+  "name": "Your Guild Hideout",
+  "kind": "hideout"
+ },
+ "CurrentTown": {
+  "name": "Current Town",
+  "kind": "other"
+ },
+ "HideoutCave": {
+  "name": "Submerged Hideout",
+  "kind": "hideout"
+ },
+ "HideoutShipgraveyard": {
+  "name": "Shipwreck Hideout",
+  "kind": "hideout"
+ },
+ "HideoutSpace": {
+  "name": "Celestial Nebula Hideout",
+  "kind": "hideout"
+ },
+ "HideoutArenaGraveyardTrio": {
+  "name": "Entombed Hideout",
+  "kind": "hideout"
+ },
+ "HideoutPillarsOfArun": {
+  "name": "Towering Hideout",
+  "kind": "hideout"
+ },
+ "HideoutAtziriArena": {
+  "name": "Corrupted Hideout",
+  "kind": "hideout"
+ },
+ "HideoutInnocenceArena": {
+  "name": "Innocent Hideout",
+  "kind": "hideout"
+ },
+ "HideoutShaperArena": {
+  "name": "Shaped Hideout",
+  "kind": "hideout"
+ },
+ "HideoutKaomArena": {
+  "name": "Furious Hideout",
+  "kind": "hideout"
+ },
+ "HideoutDaressoArena": {
+  "name": "Champion's Hideout",
+  "kind": "hideout"
+ },
+ "HideoutDominusArena": {
+  "name": "Indomitable Hideout",
+  "kind": "hideout"
+ },
+ "HideoutPietyArena": {
+  "name": "Morbid Hideout",
+  "kind": "hideout"
+ },
+ "HideoutLunarisSolarisArena": {
+  "name": "Eclipsed Hideout",
+  "kind": "hideout"
+ },
+ "HideoutKitavaArenaAct10": {
+  "name": "Ravenous Hideout",
+  "kind": "hideout"
+ },
+ "HideoutDoomguard": {
+  "name": "Doomguard Hideout",
+  "kind": "hideout"
+ },
+ "HideoutSunspire": {
+  "name": "Sunspire Hideout",
+  "kind": "hideout"
+ },
+ "HideoutDarkwood": {
+  "name": "Darkwood Hideout",
+  "kind": "hideout"
+ },
+ "HideoutArenaElder": {
+  "name": "Void Hideout",
+  "kind": "hideout"
+ },
+ "HideoutChiyouSpring": {
+  "name": "Chiyou Hideout",
+  "kind": "hideout"
+ },
+ "HideoutBlankAbyss": {
+  "name": "Infinite Abyss Hideout",
+  "kind": "hideout"
+ },
+ "HideoutBlankCity": {
+  "name": "Urban Sprawl Hideout",
+  "kind": "hideout"
+ },
+ "HideoutBlankClouds": {
+  "name": "Boundless Skies Hideout",
+  "kind": "hideout"
+ },
+ "HideoutBlankDesert": {
+  "name": "Endless Sands Hideout",
+  "kind": "hideout"
+ },
+ "HideoutBlankDirt": {
+  "name": "Eternal Wasteland Hideout",
+  "kind": "hideout"
+ },
+ "HideoutBlankGrass": {
+  "name": "Vast Plains Hideout",
+  "kind": "hideout"
+ },
+ "HideoutBlankSea": {
+  "name": "All at Sea Hideout",
+  "kind": "hideout"
+ },
+ "HideoutBlankSnow": {
+  "name": "Glacial Expanse Hideout",
+  "kind": "hideout"
+ },
+ "HideoutThaumaturgy": {
+  "name": "Thaumaturgical Hideout",
+  "kind": "hideout"
+ },
+ "HideoutYaochi": {
+  "name": "Yaochi Hideout",
+  "kind": "hideout"
+ },
+ "HideoutHumanoidPet": {
+  "name": "Humanoid Pet Hideout",
+  "kind": "hideout"
+ },
+ "HideoutRitualLeague": {
+  "name": "Ritualist's Hideout",
+  "kind": "hideout"
+ },
+ "HideoutArenaMaven": {
+  "name": "Crucible Hideout",
+  "kind": "hideout"
+ },
+ "HideoutHasina": {
+  "name": "Tavern Hideout",
+  "kind": "hideout"
+ },
+ "HideoutAzuriteCave": {
+  "name": "Azurite Cavern Hideout",
+  "kind": "hideout"
+ },
+ "HideoutSynthesisHub": {
+  "name": "Synthesis Hideout",
+  "kind": "hideout"
+ },
+ "HideoutVeritaniaArena": {
+  "name": "Redeemer's Hideout",
+  "kind": "hideout"
+ },
+ "HideoutBlankBlack": {
+  "name": "Black Void Hideout",
+  "kind": "hideout"
+ },
+ "HideoutTencentApocalypse": {
+  "name": "Cataclysmic Hideout",
+  "kind": "hideout"
+ },
+ "HideoutOlrothArena": {
+  "name": "Ancestral Hideout",
+  "kind": "hideout"
+ },
+ "HideoutLight": {
+  "name": "Timekeeper's Hideout",
+  "kind": "hideout"
+ },
+ "HideoutDark": {
+  "name": "Ghost-lit Graveyard Hideout",
+  "kind": "hideout"
+ },
+ "HideoutArenaBlackStar_": {
+  "name": "Polaric Hideout",
+  "kind": "hideout"
+ },
+ "HideoutArenaInfiniteHunger": {
+  "name": "Seething Hideout",
+  "kind": "hideout"
+ },
+ "HideoutCosmicAtlas": {
+  "name": "Atlas Hideout",
+  "kind": "hideout"
+ },
+ "HideoutArenaEaterOfWorlds": {
+  "name": "Tangled Hideout",
+  "kind": "hideout"
+ },
+ "HideoutArenaSearingExarch": {
+  "name": "Searing Hideout",
+  "kind": "hideout"
+ },
+ "HideoutExilecon23": {
+  "name": "ExileCon 2023 Hideout",
+  "kind": "hideout"
+ },
+ "HideoutBeaconOfSalvation": {
+  "name": "Beacon of Salvation Hideout",
+  "kind": "hideout"
+ },
+ "HideoutCanopy": {
+  "name": "Canopy Hideout",
+  "kind": "hideout"
+ },
+ "HideoutDreadnought": {
+  "name": "The Dreadnought Hideout",
+  "kind": "hideout"
+ },
+ "HideoutFelled": {
+  "name": "Felled Hideout",
+  "kind": "hideout"
+ },
+ "HideoutShrine": {
+  "name": "Shrine Hideout",
+  "kind": "hideout"
+ },
+ "HideoutLimestone": {
+  "name": "Limestone Hideout",
+  "kind": "hideout"
+ },
+ "HideoutCanal": {
+  "name": "Canal Hideout",
+  "kind": "hideout"
+ },
+ "HideoutMonolith": {
+  "name": "Monolith Hideout",
+  "kind": "hideout"
+ },
+ "HideoutTwisted": {
+  "name": "Twisted Hideout",
+  "kind": "hideout"
+ },
+ "HideoutTranscendent": {
+  "name": "Transcendent Hideout",
+  "kind": "hideout"
+ },
+ "HideoutHourglass": {
+  "name": "Hourglass Hideout",
+  "kind": "hideout"
+ },
+ "HideoutChaos": {
+  "name": "Chaos Hideout",
+  "kind": "hideout"
+ },
+ "HideoutSummit": {
+  "name": "Plateau of the Gods Hideout",
+  "kind": "hideout"
+ },
+ "HideoutRacetrack": {
+  "name": "Vastiri Racecourse Hideout",
+  "kind": "hideout"
+ },
+ "HideoutShipwreck": {
+  "name": "Kraken's Cove Hideout",
+  "kind": "hideout"
+ },
+ "HideoutFarmlands": {
+  "name": "Farmlands Hideout",
+  "kind": "hideout"
+ },
+ "HideoutPrison": {
+  "name": "Prison Hideout",
+  "kind": "hideout"
+ },
+ "HideoutShoreline": {
+  "name": "Shoreline Hideout",
+  "kind": "hideout"
+ },
+ "HideoutArenaKulemak": {
+  "name": "Black Cathedral Hideout",
+  "kind": "hideout"
+ },
+ "HideoutGrinding": {
+  "name": "Grinding Hideout",
+  "kind": "hideout"
+ },
+ "HideoutArcaneIsle": {
+  "name": "Arcane Isle Hideout",
+  "kind": "hideout"
+ },
+ "HideoutSacrifice": {
+  "name": "Sacrificial Apex Hideout",
+  "kind": "hideout"
+ },
+ "HideoutVerdant": {
+  "name": "Overgrown Apex Hideout",
+  "kind": "hideout"
+ },
+ "HideoutBlankUrban": {
+  "name": "Civic Square Hideout",
+  "kind": "hideout"
+ },
+ "HideoutBlankMountain": {
+  "name": "Alpine Plateau Hideout",
+  "kind": "hideout"
+ },
+ "HideoutBlankDesert2": {
+  "name": "Vastiri Plains Hideout",
+  "kind": "hideout"
+ },
+ "HideoutBlankCrypt": {
+  "name": "Mausoleum Hideout",
+  "kind": "hideout"
+ },
+ "HideoutArenaIncursion": {
+  "name": "Red Queen's Chambers Hideout",
+  "kind": "hideout"
+ },
+ "HideoutSunkenPalace": {
+  "name": "Sunken Palace Hideout",
+  "kind": "hideout"
+ },
+ "HideoutColossalTitan": {
+  "name": "Titan Apex Hideout",
+  "kind": "hideout"
+ },
+ "HideoutBlankJungle": {
+  "name": "Jungle Clearing Hideout",
+  "kind": "hideout"
+ },
+ "HideoutBlankVolcanicCave": {
+  "name": "Volcanic Cave Hideout",
+  "kind": "hideout"
+ },
+ "HideoutVampireManor": {
+  "name": "Bloodreaver Manor Hideout",
+  "kind": "hideout"
+ },
+ "HideoutRemidusMonastery_": {
+  "name": "Saints End Monastery Hideout",
+  "kind": "hideout"
+ },
+ "HideoutBlankIce": {
+  "name": "Frozen Lake Hideout",
+  "kind": "hideout"
+ },
+ "HideoutBlankFire": {
+  "name": "Wildfire Clearing Hideout",
+  "kind": "hideout"
+ },
+ "HideoutShip": {
+  "name": "The Sovereign Hideout",
+  "kind": "hideout"
+ },
+ "HideoutMaze": {
+  "name": "Labyrinth Hideout",
+  "kind": "hideout"
+ },
+ "HideoutDivine": {
+  "name": "Apex of Divinity Hideout",
+  "kind": "hideout"
+ },
+ "HideoutExilecon2026": {
+  "name": "Exilecon 2026 Hideout",
+  "kind": "hideout"
+ },
+ "MapHideoutFarmlands_Claimable": {
+  "name": "Farmlands Hideout",
+  "kind": "hideout"
+ },
+ "MapHideoutPrison_Claimable": {
+  "name": "Prison Hideout",
+  "kind": "hideout"
+ },
+ "MapHideoutShoreline_Claimable": {
+  "name": "Shoreline Hideout",
+  "kind": "hideout"
+ },
+ "MapHideoutFelled_Claimable": {
+  "name": "Felled Hideout",
+  "kind": "hideout"
+ },
+ "MapHideoutLimestone_Claimable": {
+  "name": "Limestone Hideout",
+  "kind": "hideout"
+ },
+ "MapHideoutShrine_Claimable": {
+  "name": "Shrine Hideout",
+  "kind": "hideout"
+ },
+ "MapHideoutCanal_Claimable": {
+  "name": "Canal Hideout",
+  "kind": "hideout"
+ },
+ "Design": {
+  "name": "Gone Fishing",
+  "kind": "other"
+ },
+ "Design_Lite": {
+  "name": "Design (Lite)",
+  "kind": "other"
+ },
+ "BlackTest": {
+  "name": "All Black",
+  "kind": "other"
+ },
+ "Programming": {
+  "name": "Programming World",
+  "kind": "other"
+ },
+ "Programming_Lite": {
+  "name": "Programming World (Lite)",
+  "kind": "other"
+ },
+ "G_login": {
+  "name": "Login Scene",
+  "kind": "town"
+ },
+ "Sanctum_1": {
+  "name": "Trial of the Sekhemas",
+  "kind": "league",
+  "label": "Trial of the Sekhemas"
+ },
+ "Sanctum_1_Foyer_1": {
+  "name": "Trial of the Sekhemas",
+  "kind": "league",
+  "label": "Trial of the Sekhemas"
+ },
+ "Sanctum_1_Foyer_2": {
+  "name": "Trial of the Sekhemas",
+  "kind": "league",
+  "label": "Trial of the Sekhemas"
+ },
+ "Sanctum_1_Foyer_3": {
+  "name": "Trial of the Sekhemas",
+  "kind": "league",
+  "label": "Trial of the Sekhemas"
+ },
+ "Sanctum_2": {
+  "name": "Trial of the Sekhemas",
+  "kind": "league",
+  "label": "Trial of the Sekhemas"
+ },
+ "Sanctum_2_Foyer_1": {
+  "name": "Trial of the Sekhemas",
+  "kind": "league",
+  "label": "Trial of the Sekhemas"
+ },
+ "Sanctum_2_Foyer_2": {
+  "name": "Trial of the Sekhemas",
+  "kind": "league",
+  "label": "Trial of the Sekhemas"
+ },
+ "Sanctum_2_Foyer_3": {
+  "name": "Trial of the Sekhemas",
+  "kind": "league",
+  "label": "Trial of the Sekhemas"
+ },
+ "Sanctum_3": {
+  "name": "Trial of the Sekhemas",
+  "kind": "league",
+  "label": "Trial of the Sekhemas"
+ },
+ "Sanctum_3_Foyer_1": {
+  "name": "Trial of the Sekhemas",
+  "kind": "league",
+  "label": "Trial of the Sekhemas"
+ },
+ "Sanctum_3_Foyer_2": {
+  "name": "Trial of the Sekhemas",
+  "kind": "league",
+  "label": "Trial of the Sekhemas"
+ },
+ "Sanctum_3_Foyer_3": {
+  "name": "Trial of the Sekhemas",
+  "kind": "league",
+  "label": "Trial of the Sekhemas"
+ },
+ "Sanctum_4": {
+  "name": "Trial of the Sekhemas",
+  "kind": "league",
+  "label": "Trial of the Sekhemas"
+ },
+ "Sanctum_4_Foyer_1": {
+  "name": "Trial of the Sekhemas",
+  "kind": "league",
+  "label": "Trial of the Sekhemas"
+ },
+ "Sanctum_4_Foyer_2": {
+  "name": "Trial of the Sekhemas",
+  "kind": "league",
+  "label": "Trial of the Sekhemas"
+ },
+ "Sanctum_4_Foyer_3": {
+  "name": "Trial of the Sekhemas",
+  "kind": "league",
+  "label": "Trial of the Sekhemas"
+ },
+ "MapLeaguePortal": {
+  "name": "The Realmgate",
+  "kind": "other"
+ },
+ "MapVoidReliquary": {
+  "name": "The Reliquary Vault",
+  "kind": "other"
+ },
+ "MapRustbowl": {
+  "name": "Rustbowl",
+  "kind": "map"
+ },
+ "MapBackwash": {
+  "name": "Backwash",
+  "kind": "map"
+ },
+ "MapBurialBog": {
+  "name": "Burial Bog",
+  "kind": "map"
+ },
+ "MapInferno": {
+  "name": "Inferno",
+  "kind": "map"
+ },
+ "MapWetlands": {
+  "name": "Wetlands",
+  "kind": "map"
+ },
+ "MapBloomingField": {
+  "name": "Blooming Field",
+  "kind": "map"
+ },
+ "MapCrimsonShores": {
+  "name": "Crimson Shores",
+  "kind": "map"
+ },
+ "MapCenotes": {
+  "name": "Cenotes",
+  "kind": "map"
+ },
+ "MapSavanna": {
+  "name": "Savannah",
+  "kind": "map"
+ },
+ "MapFortress": {
+  "name": "Fortress",
+  "kind": "map"
+ },
+ "MapPenitentiary": {
+  "name": "Penitentiary",
+  "kind": "map"
+ },
+ "MapBloodwood": {
+  "name": "Bloodwood",
+  "kind": "map"
+ },
+ "MapSandspit": {
+  "name": "Sandspit",
+  "kind": "map"
+ },
+ "MapForge": {
+  "name": "Forge",
+  "kind": "map"
+ },
+ "MapSulphuricCaverns": {
+  "name": "Sulphuric Caverns",
+  "kind": "map"
+ },
+ "MapMire": {
+  "name": "Mire",
+  "kind": "map"
+ },
+ "MapAugury": {
+  "name": "Augury",
+  "kind": "map"
+ },
+ "MapWoodland": {
+  "name": "Woodland",
+  "kind": "map"
+ },
+ "MapSump": {
+  "name": "Sump",
+  "kind": "map"
+ },
+ "MapWillow": {
+  "name": "Willow",
+  "kind": "map"
+ },
+ "MapHive": {
+  "name": "Hive",
+  "kind": "map"
+ },
+ "MapHeadland": {
+  "name": "Headland",
+  "kind": "map"
+ },
+ "MapLoftySummit": {
+  "name": "Lofty Summit",
+  "kind": "map"
+ },
+ "MapNecropolis": {
+  "name": "Necropolis",
+  "kind": "map"
+ },
+ "MapCrypt": {
+  "name": "Crypt",
+  "kind": "map"
+ },
+ "MapHiddenGrotto": {
+  "name": "Hidden Grotto",
+  "kind": "map"
+ },
+ "MapSteamingSprings": {
+  "name": "Steaming Springs",
+  "kind": "map"
+ },
+ "MapSeepage": {
+  "name": "Seepage",
+  "kind": "map"
+ },
+ "MapRiverside": {
+  "name": "Riverside",
+  "kind": "map"
+ },
+ "MapRavine": {
+  "name": "Ravine",
+  "kind": "map"
+ },
+ "MapSpiderWoods": {
+  "name": "Spider Woods",
+  "kind": "map"
+ },
+ "MapMarrow": {
+  "name": "Marrow",
+  "kind": "map"
+ },
+ "MapGrimhaven": {
+  "name": "Grimhaven",
+  "kind": "map"
+ },
+ "MapVaalVillage": {
+  "name": "Vaal Village",
+  "kind": "map"
+ },
+ "MapSlick": {
+  "name": "Slick",
+  "kind": "map"
+ },
+ "MapVaalCity": {
+  "name": "Vaal City",
+  "kind": "map"
+ },
+ "MapSteppe": {
+  "name": "Steppe",
+  "kind": "map"
+ },
+ "MapRockpools": {
+  "name": "Rockpools",
+  "kind": "map"
+ },
+ "MapCreek": {
+  "name": "Creek",
+  "kind": "map"
+ },
+ "MapBazaar": {
+  "name": "Bazaar",
+  "kind": "map"
+ },
+ "MapDerelictMansion": {
+  "name": "Derelict Mansion",
+  "kind": "map"
+ },
+ "MapOutlands": {
+  "name": "Outlands",
+  "kind": "map"
+ },
+ "MapBastille": {
+  "name": "Bastille",
+  "kind": "map"
+ },
+ "MapDecay": {
+  "name": "Decay",
+  "kind": "map"
+ },
+ "MapMineshaft": {
+  "name": "Mineshaft",
+  "kind": "map"
+ },
+ "MapDeserted": {
+  "name": "Deserted",
+  "kind": "map"
+ },
+ "MapOasis": {
+  "name": "Oasis",
+  "kind": "map"
+ },
+ "MapSunTemple": {
+  "name": "Sun Temple",
+  "kind": "map"
+ },
+ "MapChannel": {
+  "name": "Channel",
+  "kind": "map"
+ },
+ "MapVaalFoundry": {
+  "name": "Molten Vault",
+  "kind": "map"
+ },
+ "MapVaalFactory": {
+  "name": "The Assembly",
+  "kind": "map"
+ },
+ "MapPrecursorTower": {
+  "name": "Precursor Tower",
+  "kind": "map"
+ },
+ "MapPrecursorTowerDesert": {
+  "name": "Precursor Tower",
+  "kind": "map"
+ },
+ "MapPrecursorTowerForest": {
+  "name": "Precursor Tower",
+  "kind": "map"
+ },
+ "MapPrecursorTowerGrass": {
+  "name": "Precursor Tower",
+  "kind": "map"
+ },
+ "MapPrecursorTowerMountain": {
+  "name": "Precursor Tower",
+  "kind": "map"
+ },
+ "MapPrecursorTowerSwamp": {
+  "name": "Precursor Tower",
+  "kind": "map"
+ },
+ "MapLostTowers": {
+  "name": "Lost Towers",
+  "kind": "map"
+ },
+ "MapSwampTower": {
+  "name": "Sinking Spire",
+  "kind": "map"
+ },
+ "MapAlpineRidge": {
+  "name": "Alpine Ridge",
+  "kind": "map"
+ },
+ "MapMesa": {
+  "name": "Mesa",
+  "kind": "map"
+ },
+ "MapBluff": {
+  "name": "Bluff",
+  "kind": "map"
+ },
+ "MapKarst": {
+  "name": "Karst",
+  "kind": "map"
+ },
+ "MapTerrace": {
+  "name": "Terrace",
+  "kind": "map"
+ },
+ "MapPlantation": {
+  "name": "Plantation",
+  "kind": "map"
+ },
+ "MapAzmerianRanges": {
+  "name": "Azmerian Ranges",
+  "kind": "map"
+ },
+ "MapDeforestation": {
+  "name": "Deforestation",
+  "kind": "map"
+ },
+ "MapEpitaph": {
+  "name": "Epitaph",
+  "kind": "map"
+ },
+ "MapAridPlains": {
+  "name": "Arid Plains",
+  "kind": "map"
+ },
+ "MapSinterRift": {
+  "name": "Sinter Rift",
+  "kind": "map"
+ },
+ "MapPit": {
+  "name": "Pit",
+  "kind": "map"
+ },
+ "MapReservoir": {
+  "name": "Reservoir",
+  "kind": "map"
+ },
+ "MapGeode": {
+  "name": "Geode",
+  "kind": "map"
+ },
+ "MapRupture": {
+  "name": "Rupture",
+  "kind": "map"
+ },
+ "MapOvergrown": {
+  "name": "Overgrown",
+  "kind": "map"
+ },
+ "MapCaldera": {
+  "name": "Caldera",
+  "kind": "map"
+ },
+ "MapChasm": {
+  "name": "Chasm",
+  "kind": "map"
+ },
+ "MapSpring_": {
+  "name": "Spring",
+  "kind": "map"
+ },
+ "MapSevenWaters": {
+  "name": "Confluence",
+  "kind": "map"
+ },
+ "MapCavernCity": {
+  "name": "Sacred Reservoir",
+  "kind": "map"
+ },
+ "MapTrenches": {
+  "name": "Trenches",
+  "kind": "map"
+ },
+ "MapFrozenFalls": {
+  "name": "Frozen Falls",
+  "kind": "map"
+ },
+ "MapSwarm": {
+  "name": "Swarm",
+  "kind": "map"
+ },
+ "MapWaywardIsle": {
+  "name": "Wayward Isle",
+  "kind": "map"
+ },
+ "MapStronghold": {
+  "name": "Stronghold",
+  "kind": "map"
+ },
+ "MapPort": {
+  "name": "Port",
+  "kind": "map"
+ },
+ "MapCliffside": {
+  "name": "Cliffside",
+  "kind": "map"
+ },
+ "MapSinkhole": {
+  "name": "Sinkhole",
+  "kind": "map"
+ },
+ "MapFlotsam": {
+  "name": "Flotsam",
+  "kind": "map"
+ },
+ "MapMortuary": {
+  "name": "Mortuary",
+  "kind": "map"
+ },
+ "MapOrbalasCrossing": {
+  "name": "Orbala's Crossing",
+  "kind": "map"
+ },
+ "MapMonument": {
+  "name": "The Monument",
+  "kind": "map"
+ },
+ "MapGreenhouse": {
+  "name": "Greenhouse",
+  "kind": "map"
+ },
+ "MapSlash": {
+  "name": "Slash",
+  "kind": "map"
+ },
+ "MapSanctuary": {
+  "name": "Sanctuary",
+  "kind": "map"
+ },
+ "MapPrecipice": {
+  "name": "Precipice",
+  "kind": "map"
+ },
+ "MapArroyo": {
+  "name": "Arroyo",
+  "kind": "map"
+ },
+ "MapCanyon": {
+  "name": "Canyon",
+  "kind": "map"
+ },
+ "MapOrnateChambers": {
+  "name": "Ornate Chambers",
+  "kind": "map"
+ },
+ "MapIceCave": {
+  "name": "Ice Cave",
+  "kind": "map"
+ },
+ "MapRugosa": {
+  "name": "Rugosa",
+  "kind": "map"
+ },
+ "MapRiverhold": {
+  "name": "Riverhold",
+  "kind": "map"
+ },
+ "MapRazedFields": {
+  "name": "Razed Fields",
+  "kind": "map"
+ },
+ "MapMezzanine": {
+  "name": "Mezzanine",
+  "kind": "map"
+ },
+ "MapVaalVault": {
+  "name": "Sealed Vault",
+  "kind": "map"
+ },
+ "MapSnowfall": {
+  "name": "Snowfall",
+  "kind": "map"
+ },
+ "MapExcavation": {
+  "name": "Digsite",
+  "kind": "map"
+ },
+ "MapUniqueUntaintedParadise": {
+  "name": "Untainted Paradise",
+  "kind": "map",
+  "unique": true
+ },
+ "MapUniqueVault": {
+  "name": "Vaults of Kamasa",
+  "kind": "map",
+  "unique": true
+ },
+ "MapUniqueCastaway": {
+  "name": "Castaway",
+  "kind": "map",
+  "unique": true
+ },
+ "MapUniqueMegalith": {
+  "name": "The Ezomyte Megaliths",
+  "kind": "map",
+  "unique": true
+ },
+ "MapUniqueLake": {
+  "name": "The Fractured Lake",
+  "kind": "map",
+  "unique": true
+ },
+ "MapUniqueSelenite": {
+  "name": "The Silent Cave",
+  "kind": "map",
+  "unique": true
+ },
+ "MapUniqueMerchant01_Chimeral": {
+  "name": "Merchant's Campsite",
+  "kind": "map",
+  "unique": true
+ },
+ "MapUniqueMerchant01_Oasis": {
+  "name": "Jado's Campsite",
+  "kind": "map",
+  "unique": true
+ },
+ "MapUniqueMerchant01_Sandswept": {
+  "name": "Merchant's Campsite",
+  "kind": "map",
+  "unique": true
+ },
+ "MapUniqueMerchant02_Crimson": {
+  "name": "Merchant's Campsite",
+  "kind": "map",
+  "unique": true
+ },
+ "MapUniqueMerchant02_Farmland": {
+  "name": "Merchant's Campsite",
+  "kind": "map",
+  "unique": true
+ },
+ "Map_HildaCampsite": {
+  "name": "Hilda's Campsite",
+  "kind": "map",
+  "unique": true
+ },
+ "MapUniqueMerchant03_Beach": {
+  "name": "Moment of Zen",
+  "kind": "map",
+  "unique": true
+ },
+ "MapUniqueMerchant03_Tropical": {
+  "name": "Moment of Zen",
+  "kind": "map",
+  "unique": true
+ },
+ "MapUniqueMerchant03_Raft": {
+  "name": "Moment of Zen",
+  "kind": "map",
+  "unique": true
+ },
+ "MapUniqueMerchant04_PirateShip": {
+  "name": "The Voyage",
+  "kind": "map",
+  "unique": true
+ },
+ "MapUniqueWildwood": {
+  "name": "The Viridian Wildwood",
+  "kind": "map",
+  "unique": true
+ },
+ "MapUniqueFreight_": {
+  "name": "Freight",
+  "kind": "map",
+  "unique": true
+ },
+ "MapUberBoss_IronCitadel": {
+  "name": "The Iron Citadel",
+  "kind": "boss",
+  "label": "The Iron Citadel"
+ },
+ "MapUberBoss_CopperCitadel": {
+  "name": "The Copper Citadel",
+  "kind": "boss",
+  "label": "The Copper Citadel"
+ },
+ "MapUberBoss_StoneCitadel": {
+  "name": "The Stone Citadel",
+  "kind": "boss",
+  "label": "The Stone Citadel"
+ },
+ "MapUberBoss_JadeCitadel": {
+  "name": "The Jade Isles",
+  "kind": "boss",
+  "label": "The Jade Isles"
+ },
+ "MapUberBoss_Monolith": {
+  "name": "The Burning Monolith",
+  "kind": "boss",
+  "label": "The Arbiter of Ash"
+ },
+ "MapUberBoss_FallenStar": {
+  "name": "Ruins of Kingsmarch",
+  "kind": "boss",
+  "label": "Ruins of Kingsmarch"
+ },
+ "MapUberBoss_Delirium": {
+  "name": "The Withered Willow",
+  "kind": "boss",
+  "label": "The Withered Willow"
+ },
+ "MapUberBoss_Ritual": {
+  "name": "Caer Tarth",
+  "kind": "boss",
+  "label": "The King in the Mists"
+ },
+ "MapUberBoss_Divinity": {
+  "name": "The Origin Tower",
+  "kind": "boss",
+  "label": "The Arbiter of Divinity"
+ },
+ "MapUberBoss_IronCitadel_Quest": {
+  "name": "Western Enigma Chamber",
+  "kind": "boss",
+  "label": "Western Enigma Chamber"
+ },
+ "MapUberBoss_CopperCitadel_Quest": {
+  "name": "The Copper Citadel",
+  "kind": "boss",
+  "label": "The Copper Citadel"
+ },
+ "MapUberBoss_StoneCitadel_Quest": {
+  "name": "Eastern Enigma Chamber",
+  "kind": "boss",
+  "label": "Eastern Enigma Chamber"
+ },
+ "ExpeditionLogBook_Peninsula": {
+  "name": "Craggy Peninsula",
+  "kind": "league",
+  "label": "Expedition"
+ },
+ "ExpeditionLogBook_Tropical": {
+  "name": "Lush Isle",
+  "kind": "league",
+  "label": "Expedition"
+ },
+ "ExpeditionLogBook_Tundra": {
+  "name": "Frigid Bluffs",
+  "kind": "league",
+  "label": "Expedition"
+ },
+ "ExpeditionLogBook_Atoll": {
+  "name": "Barren Atoll",
+  "kind": "league",
+  "label": "Expedition"
+ },
+ "ExpeditionLogBook_Digsite": {
+  "name": "Exhumed Ruins",
+  "kind": "league",
+  "label": "Expedition"
+ },
+ "ExpeditionLogBook_Reef": {
+  "name": "Bleached Shoals",
+  "kind": "league",
+  "label": "Expedition"
+ },
+ "ExpeditionLogBook_Wastes": {
+  "name": "Scorched Cay",
+  "kind": "league",
+  "label": "Expedition"
+ },
+ "ExpeditionLogBook_Heath": {
+  "name": "Moor of Fallen Skies",
+  "kind": "league",
+  "label": "Expedition"
+ },
+ "ExpeditionLogBook_Basin": {
+  "name": "Stagnant Basin",
+  "kind": "league",
+  "label": "Expedition"
+ },
+ "ExpeditionLogBook_Gully": {
+  "name": "Sloughed Gully",
+  "kind": "league",
+  "label": "Expedition"
+ },
+ "ExpeditionLogBook_Prairie": {
+  "name": "Grazed Prairie",
+  "kind": "league",
+  "label": "Expedition"
+ },
+ "ExpeditionSubArea_Cavern": {
+  "name": "Smuggler's Den",
+  "kind": "subarea",
+  "label": "Expedition"
+ },
+ "ExpeditionSubArea_Kalguur": {
+  "name": "Runic Catacombs",
+  "kind": "subarea",
+  "label": "Expedition"
+ },
+ "ExpeditionSubArea_Kalguur_Act1": {
+  "name": "Lost Catacombs",
+  "kind": "subarea",
+  "label": "Expedition"
+ },
+ "ExpeditionSubArea_Kalguur_Act2": {
+  "name": "Skull of the Titan",
+  "kind": "subarea",
+  "label": "Expedition"
+ },
+ "ExpeditionSubArea_Kalguur_Act3": {
+  "name": "Mystic Refuge",
+  "kind": "subarea",
+  "label": "Expedition"
+ },
+ "ExpeditionSubArea_Kalguur_Act4": {
+  "name": "Deserted Post",
+  "kind": "subarea",
+  "label": "Expedition"
+ },
+ "ExpeditionSubArea_OlrothBoss": {
+  "name": "Obscure Island",
+  "kind": "boss",
+  "label": "Obscure Island"
+ },
+ "ExpeditionSubArea_UhtredBoss": {
+  "name": "Secluded Temple",
+  "kind": "boss",
+  "label": "Secluded Temple"
+ },
+ "ExpeditionSubArea_VoranaBoss": {
+  "name": "Mournful Cliffside",
+  "kind": "boss",
+  "label": "Mournful Cliffside"
+ },
+ "ExpeditionSubArea_MedvedBoss": {
+  "name": "Sprawling Jungle",
+  "kind": "boss",
+  "label": "Sprawling Jungle"
+ },
+ "ExpeditionSubArea_BlackKnightBoss": {
+  "name": "Tomb of the Fallen Knight",
+  "kind": "boss",
+  "label": "Tomb of the Fallen Knight"
+ },
+ "ExpeditionSubArea_Precursor": {
+  "name": "Ancient Cache",
+  "kind": "subarea",
+  "label": "Expedition"
+ },
+ "ExpeditionSubArea_Lair": {
+  "name": "Rancid Nest",
+  "kind": "subarea",
+  "label": "Expedition"
+ },
+ "ExpeditionSubArea_Siren": {
+  "name": "Hidden Aquifer",
+  "kind": "subarea",
+  "label": "Expedition"
+ },
+ "ExpeditionSubArea_Volcano": {
+  "name": "Sulphur Mines",
+  "kind": "subarea",
+  "label": "Expedition"
+ },
+ "ExpeditionSubArea_Vein": {
+  "name": "Gilded Deposit",
+  "kind": "subarea",
+  "label": "Expedition"
+ },
+ "ExpeditionSubArea_Laboratory": {
+  "name": "Decayed Laboratory",
+  "kind": "subarea",
+  "label": "Expedition"
+ },
+ "ExpeditionSubArea_Sanctuary": {
+  "name": "Tranquil Chamber",
+  "kind": "subarea",
+  "label": "Expedition"
+ },
+ "ExpeditionSubArea_Fissure": {
+  "name": "Stale Crevice",
+  "kind": "subarea",
+  "label": "Expedition"
+ },
+ "ExpeditionSubArea_Catacomb": {
+  "name": "Derelict Catacombs",
+  "kind": "subarea",
+  "label": "Expedition"
+ },
+ "ExpeditionSubArea_Pond": {
+  "name": "Famed Pond",
+  "kind": "subarea",
+  "label": "Expedition"
+ },
+ "ExpeditionLeagueBoss": {
+  "name": "Kalguuran Tomb",
+  "kind": "boss",
+  "label": "Kalguuran Tomb"
+ },
+ "Delirium_Act1Town_Quest": {
+  "name": "Simulacrum of Delusion",
+  "kind": "boss",
+  "label": "Simulacrum of Delusion"
+ },
+ "Delirium_Act1Town": {
+  "name": "Simulacrum of Delusion",
+  "kind": "boss",
+  "label": "Simulacrum of Delusion"
+ },
+ "Delirium_Act2Reveal": {
+  "name": "Garukhan's Tomb",
+  "kind": "league",
+  "label": "Delirium"
+ },
+ "Delirium_Act3Town": {
+  "name": "Sunken Pyramid",
+  "kind": "league",
+  "label": "Delirium"
+ },
+ "Delirium_HungerBoss": {
+  "name": "Loathsome Mire",
+  "kind": "boss",
+  "label": "Loathsome Mire"
+ },
+ "BreachDomain_01": {
+  "name": "Twisted Domain",
+  "kind": "boss",
+  "label": "Twisted Domain"
+ },
+ "ChayulaLeague": {
+  "name": "Monastery of the Keepers",
+  "kind": "league",
+  "label": "Breach"
+ },
+ "ChayulaLeague_Tower": {
+  "name": "Hive Fortress",
+  "kind": "league",
+  "label": "Breach"
+ },
+ "ChayulaLeague_TowerBoss": {
+  "name": "Hive Colony",
+  "kind": "boss",
+  "label": "Hive Colony"
+ },
+ "RitualLeagueBoss": {
+  "name": "Crux of Nothingness",
+  "kind": "boss",
+  "label": "Crux of Nothingness"
+ },
+ "Abyss_Intro": {
+  "name": "Lightless Passage",
+  "kind": "subarea",
+  "label": "Abyss"
+ },
+ "Abyss_Hub": {
+  "name": "The Well of Souls",
+  "kind": "subarea",
+  "label": "Abyss"
+ },
+ "Abyss_Depths1": {
+  "name": "Abyssal Depths",
+  "kind": "subarea",
+  "label": "Abyss"
+ },
+ "Abyss_Depths2": {
+  "name": "Abyssal Depths",
+  "kind": "subarea",
+  "label": "Abyss"
+ },
+ "Abyss_Depths3": {
+  "name": "Abyssal Depths",
+  "kind": "subarea",
+  "label": "Abyss"
+ },
+ "Abyss_Boss1": {
+  "name": "Lightless Void",
+  "kind": "boss",
+  "label": "Lightless Void"
+ },
+ "Abyss_Boss2": {
+  "name": "Dark Domain",
+  "kind": "boss",
+  "label": "Dark Domain"
+ },
+ "Abyss_Pinnacle": {
+  "name": "The Well of Souls",
+  "kind": "boss",
+  "label": "The Well of Souls"
+ },
+ "BossRush_Area1": {
+  "name": "Boss Rush Area 1",
+  "kind": "other"
+ },
+ "BossRush_Area2": {
+  "name": "Boss Rush Area 2",
+  "kind": "other"
+ },
+ "BossRush_Area3": {
+  "name": "Boss Rush Area 3",
+  "kind": "other"
+ },
+ "G_Endgame_Town": {
+  "name": "The Ziggurat Refuge",
+  "kind": "town"
+ },
+ "IncursionTemplePresent": {
+  "name": "Lost Temple",
+  "kind": "league",
+  "label": "Incursion"
+ },
+ "IncursionTemple": {
+  "name": "Atziri's Temple",
+  "kind": "league",
+  "label": "Incursion"
+ },
+ "IncursionHub": {
+  "name": "Vaal Ruins",
+  "kind": "other"
+ },
+ "IncursionHubEndgame": {
+  "name": "Vaal Ruins",
+  "kind": "other"
+ },
+ "DruidTrailer": {
+  "name": "Druid Trailer",
+  "kind": "other"
+ },
+ "MapMothersoul_Male": {
+  "name": "The Patriarch Halls",
+  "kind": "boss",
+  "label": "The Patriarch Halls"
+ },
+ "MapMothersoul_Female": {
+  "name": "The Matriarch Halls",
+  "kind": "boss",
+  "label": "The Matriarch Halls"
+ },
+ "MapMothersoul_Male_Quest": {
+  "name": "The Patriarch Halls",
+  "kind": "boss",
+  "label": "The Patriarch Halls"
+ },
+ "MapMothersoul_Female_Quest": {
+  "name": "The Matriarch Halls",
+  "kind": "boss",
+  "label": "The Matriarch Halls"
+ },
+ "MapUniqueReactor_01": {
+  "name": "Western Gateway",
+  "kind": "map",
+  "unique": true
+ },
+ "MapUniqueReactor_02": {
+  "name": "Ancient Gateway",
+  "kind": "map",
+  "unique": true
+ },
+ "MapUniqueReactor_03": {
+  "name": "Eastern Gateway",
+  "kind": "map",
+  "unique": true
+ },
+ "MapUniqueReactor_04": {
+  "name": "Site of the Chosen",
+  "kind": "map",
+  "unique": true
+ },
+ "PrecursorVault": {
+  "name": "Precursor Vault",
+  "kind": "other"
+ },
+ "EndgameDoodad_MeteorCrater": {
+  "name": "The Fallen Star",
+  "kind": "other"
+ },
+ "EndgameDoodad_BeastGroundZero": {
+  "name": "The Chained Beast",
+  "kind": "other"
+ },
+ "MapUniqueInitialTower": {
+  "name": "Precursor Tower",
+  "kind": "map",
+  "unique": true
+ },
+ "PlayerAtlasHideout": {
+  "name": "Player Hideout",
+  "kind": "hideout"
+ },
+ "PlayerAtlasHideoutInert": {
+  "name": "Player Hideout",
+  "kind": "hideout"
+ }
+}

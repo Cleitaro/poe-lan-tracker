@@ -1,0 +1,52 @@
+/* Base styles shared by every view. View-specific styles live next to each view. */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px/1.4 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--gold); }
+a:hover { color: var(--gold-bright); }
+:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+h1, h2, h3 { margin: 0; }
+
+.display { font-family: var(--font-display); letter-spacing: 0.06em; }
+.muted { color: var(--muted); }
+.sigil { display: inline-block; flex: none; vertical-align: middle; }
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px; padding: 0 14px; border-radius: var(--radius);
+  background: var(--surface-3); color: var(--text); border: 1px solid var(--line-strong);
+  font: 600 14px/1 var(--font-ui); text-decoration: none; cursor: pointer;
+}
+.btn:hover { border-color: var(--gold); color: var(--text); }
+.btn-primary { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
+.btn-primary:hover { background: var(--gold-bright); color: var(--on-gold); }
+.btn-icon { width: 40px; padding: 0; }
+
+/* connection banner */
+.conn-banner {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 50;
+  padding: 10px 16px; border-radius: var(--radius); background: var(--danger-surface);
+  border: 1px solid var(--danger); color: var(--text); font-weight: 600; display: none;
+}
+body.offline .conn-banner { display: block; }
+
+/* a player's own clock (per-player race clock) */
+.pclock { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pclock.is-paused { color: var(--muted); }
+.pclock.is-paused::after {
+  content: "paused"; margin-left: 0.5em; padding: 0.1em 0.45em; border-radius: 4px; vertical-align: 0.1em;
+  border: 1px solid var(--line-input); font-size: 0.7em; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+}
