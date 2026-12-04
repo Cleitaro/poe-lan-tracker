@@ -3,28 +3,35 @@
     python agent.py --player Kolby
     python agent.py --player Kolby --character KolbyWitch --log "D:/Games/Path of Exile/logs/Client.txt"
 
+    python agent.py --join "https://….trycloudflare.com/?key=…"   (online: the host's join link)
+
 Only reads Client.txt (the log file Path of Exile writes to disk) and sends small
-JSON messages to the hub on the LAN. It never touches the game process.
+JSON messages to the hub (on the LAN, or online with the join link). It never touches
+the game process.
 """
 from __future__ import annotations
 
 import argparse
 import asyncio
+import collections
 import json
 import logging
 import os
 import socket
 import sys
+import threading
 import time
 from pathlib import Path
 
 import aiohttp
 
+import access
 import games
 from logparse import Tracker
 
 BEACON_PORT = 8766
 APP_ID = "poe-lan-tracker"
+OFFER_AFTER = 30              # s without the hub: offer to paste a new join link
 POLL_INTERVAL = 0.25          # seconds between log checks (just a file size check)
 HEARTBEAT = 5                 # resend state at least this often
 REPLAY_BYTES = 8 * 1024 * 1024
@@ -59,10 +66,14 @@ def load_config(args) -> dict:
     cfg = {}
     if CONFIG.exists():
         cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
+    # First run by hand (no saved name, none given): also ask for a join link.
+    first_run = not cfg.get("player") and not args.player and sys.stdin is not None and sys.stdin.isatty()
     for key in ("player", "character", "log", "hub"):
         val = getattr(args, key)
         if val:
             cfg[key] = val
+    if args.join:
+        cfg["hub"] = args.join
     if args.game and args.game != "auto":
         cfg["game"] = args.game
         # A Client.txt saved for the other game (e.g. from a PoE 1 night): look for this one's.
@@ -72,6 +83,10 @@ def load_config(args) -> dict:
         cfg.pop("game", None)
     if not cfg.get("player"):
         cfg["player"] = input("Your name for the dashboard: ").strip() or socket.gethostname()
+    if first_run and not cfg.get("hub") and not args.solo:
+        link = input("Join link from the host (online), or press Enter to find the hub on this network: ")
+        if access.looks_like_hub(link):
+            cfg["hub"] = link.strip().strip('"')
     if not cfg.get("log"):
         cfg["log"] = find_log(cfg.get("game"))
         if not cfg["log"]:
@@ -82,6 +97,7 @@ def load_config(args) -> dict:
     if args.solo:   # this PC's own hub, for this run only (the saved hub address is kept for the LAN)
         cfg["_saved_hub"] = cfg.get("hub")
         cfg["hub"] = f"127.0.0.1:{args.solo_port}"
+        cfg["_solo"] = True
     return cfg
 
 
@@ -91,8 +107,13 @@ class Agent:
         self.game = cfg.get("game") or game_of(cfg["log"])
         log.info("game: %s", games.get(self.game).name)
         self.tracker = Tracker(cfg.get("character"), self.game)
-        self.queue: asyncio.Queue = asyncio.Queue()
+        self.pending: collections.deque = collections.deque()   # events not yet delivered to the hub
         self.changed = asyncio.Event()
+        self.beacon_key: str | None = None     # online hub on this LAN: the key from its beacon
+        self.relink = asyncio.Event()          # a new join link was pasted: reconnect now
+        self.ws = None
+        self.down_since = time.time()
+        self.offered = False
 
     # ---------------------------------------------------------------- log tailing
     def find_strand(self, path: str, size: int) -> int | None:
@@ -163,13 +184,23 @@ class Agent:
                     *lines, buf = buf.split(b"\n")
                     for raw in lines:
                         for ev in self.tracker.feed(raw.decode("utf-8", errors="replace")):
-                            self.queue.put_nowait(ev)
+                            self.pending.append(ev)
                         self.changed.set()
             except OSError as e:
                 log.warning("read error: %s", e)
             await asyncio.sleep(POLL_INTERVAL)
 
     # ---------------------------------------------------------------- hub link
+    def save_config(self) -> None:
+        if self.cfg.get("_no_save"):
+            return
+        save = {k: v for k, v in self.cfg.items() if not k.startswith("_")}
+        if "_saved_hub" in self.cfg:   # solo mode: keep the LAN hub address on disk
+            save["hub"] = self.cfg["_saved_hub"]
+            if not save["hub"]:
+                del save["hub"]
+        CONFIG.write_text(json.dumps(save, indent=2), encoding="utf-8")
+
     async def discover(self) -> str:
         if self.cfg.get("hub"):
             return self.cfg["hub"]
@@ -187,7 +218,7 @@ class Agent:
                 return None
 
         try:
-            while True:
+            while not self.cfg.get("hub"):   # a pasted join link ends the search
                 got = await loop.run_in_executor(None, recv)
                 if not got:
                     continue
@@ -197,18 +228,59 @@ class Agent:
                 except ValueError:
                     continue
                 if msg.get("app") == APP_ID:
+                    self.beacon_key = msg.get("key")   # an online hub: this LAN is trusted
                     return f"{ip}:{msg['port']}"
         finally:
             sock.close()
+        return self.cfg["hub"]
+
+    # A host who restarts an online hub may get a new address: let the player paste it.
+    def offer_new_link(self) -> None:
+        if self.offered or self.cfg.get("_solo") or not sys.stdin or not sys.stdin.isatty():
+            return
+        self.offered = True
+        print("\n  Can't reach the hub. If the host restarted it with a new link, paste the new"
+              "\n  join link here and press Enter (or just wait: the agent keeps trying).\n", flush=True)
+        loop = asyncio.get_running_loop()
+
+        def read():
+            for line in sys.stdin:
+                if access.looks_like_hub(line):
+                    loop.call_soon_threadsafe(self.use_link, line.strip().strip('"'))
+                elif line.strip():
+                    print("  That doesn't look like a join link (https://…/?key=…).", flush=True)
+
+        threading.Thread(target=read, daemon=True).start()
+
+    def use_link(self, link: str) -> None:
+        log.info("new hub link: %s", access.parse_hub(link)[0].rsplit("/ws/", 1)[0])
+        self.cfg["hub"] = link
+        if "_saved_hub" in self.cfg:
+            self.cfg["_saved_hub"] = link
+        self.save_config()
+        self.relink.set()
+        if self.ws is not None:
+            asyncio.ensure_future(self.ws.close())
+
+    async def watch_link(self) -> None:
+        while True:
+            await asyncio.sleep(5)
+            if self.ws is None and time.time() - self.down_since > OFFER_AFTER:
+                self.offer_new_link()
 
     async def link(self) -> None:
+        asyncio.ensure_future(self.watch_link())
         async with aiohttp.ClientSession() as session:
             while True:
-                hub = await self.discover()
-                url = f"ws://{hub}/ws/agent"
+                self.relink.clear()
+                url, key = access.parse_hub(await self.discover())
+                key = key or self.beacon_key
+                where = url.rsplit("/ws/", 1)[0]
                 try:
-                    async with session.ws_connect(url, heartbeat=10) as ws:
-                        log.info("connected to hub %s", hub)
+                    async with session.ws_connect(url, heartbeat=10,
+                                                  headers={access.HEADER: key} if key else None) as ws:
+                        self.ws = ws
+                        log.info("connected to hub %s", where)
                         await ws.send_json({"type": "hello", "player": self.cfg["player"],
                                             "sent_at": time.time()})
                         tasks = [asyncio.create_task(self._pump(ws)),
@@ -216,10 +288,24 @@ class Agent:
                         _, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
                         for t in pending:
                             t.cancel()
-                except (aiohttp.ClientError, OSError) as e:
-                    log.warning("hub %s unreachable: %s", hub, e)
+                except aiohttp.WSServerHandshakeError as e:
+                    if e.status == 401:
+                        log.warning("the hub %s refused the room key: ask the host for the join link", where)
+                    else:
+                        log.warning("hub %s answered %s", where, e.status)
+                except (aiohttp.ClientError, OSError, asyncio.TimeoutError) as e:
+                    log.warning("hub %s unreachable: %s", where, e or type(e).__name__)
+                finally:
+                    if self.ws is not None:
+                        self.ws = None
+                        self.down_since = time.time()
+                if not self.cfg.get("hub"):
+                    self.beacon_key = None      # LAN discovery again: the hub may have moved
                 log.info("reconnecting in 3s")
-                await asyncio.sleep(3)
+                try:
+                    await asyncio.wait_for(self.relink.wait(), 3)
+                except asyncio.TimeoutError:
+                    pass
 
     async def _recv(self, ws) -> None:
         """Commands from the hub: character exclusions and manual choice."""
@@ -241,17 +327,10 @@ class Agent:
                     self.cfg["character"] = name
                 else:
                     self.cfg.pop("character", None)
-                if not self.cfg.get("_no_save"):
-                    save = {k: v for k, v in self.cfg.items() if not k.startswith("_")}
-                    if "_saved_hub" in self.cfg:   # solo mode: keep the LAN hub address on disk
-                        save["hub"] = self.cfg["_saved_hub"]
-                        if not save["hub"]:
-                            del save["hub"]
-                    CONFIG.write_text(json.dumps(save, indent=2), encoding="utf-8")
+                self.save_config()
             else:
                 continue
-            for ev in evs:
-                self.queue.put_nowait(ev)
+            self.pending.extend(evs)
             self.changed.set()
 
     async def _pump(self, ws) -> None:
@@ -262,9 +341,10 @@ class Agent:
             except asyncio.TimeoutError:
                 pass
             self.changed.clear()
-            while not self.queue.empty():
-                ev = self.queue.get_nowait()
+            while self.pending:
+                ev = self.pending[0]   # removed only once sent: a dropped connection loses nothing
                 await ws.send_json({"type": "event", "event": ev, "sent_at": time.time()})
+                self.pending.popleft()
                 log.info("%s", ev["text"])
             await ws.send_json({"type": "state", "state": self.tracker.state,
                                 "sent_at": time.time()})
@@ -280,7 +360,9 @@ def main() -> None:
     ap.add_argument("--log", help="path to Path of Exile (or Path of Exile 2) logs/Client.txt")
     ap.add_argument("--game", choices=["auto", "poe1", "poe2"],
                     help="which game this PC plays (default: from the log's folder and contents); saved")
-    ap.add_argument("--hub", help="hub address host:port (default: auto-discover)")
+    ap.add_argument("--hub", help="hub address host:port or join link (default: auto-discover on the LAN)")
+    ap.add_argument("--join", metavar="LINK",
+                    help="online: the join link the host shared (https://…/?key=…); saved")
     ap.add_argument("--no-save", action="store_true", help="don't write agent_config.json")
     ap.add_argument("--solo", action="store_true",
                     help="use the hub on this PC (solo mode, see start_solo.bat); not saved")
