@@ -19,11 +19,12 @@ A live dashboard for a **Path of Exile 1 or 2 LAN league start** (3–6 players 
 
 ```bash
 python -m pip install -r requirements.txt
-python -m unittest discover -s tests          # 75 tests, all must pass
+python -m unittest discover -s tests          # 79 tests, all must pass
 python demo.py                                # hub + 5 simulated players → http://localhost:8765
 python demo.py --poe2                         # same night in Path of Exile 2
 python hub.py                                 # real hub (port 8765, UDP beacon 8766)
-python hub.py --online --public-url URL       # online mode: room key + join link (players on other networks)
+python hub.py --online                        # online mode: room key + join link; opens a Cloudflare tunnel if cloudflared is installed
+python hub.py --online --public-url URL       # online mode with your own address (Tailscale, port forwarding)
 python demo.py --online                       # demo in online mode
 python agent.py --game poe2                   # agent on a player PC (auto-detects the game by default)
 python tools/build_poe2_data.py               # refresh PoE 2 zone/endgame data (needs internet)
@@ -39,7 +40,7 @@ Pages: `/` desktop, `/tv`, `/race` `/endgame` `/events` (phone), `/player/<name>
 | Games | `games.py` (profiles `poe1`/`poe2`: acts, `end` = endgame "act", `end_after`, start zone, `lookup()`, map tiers, log paths, `detect()`); data `zones*.json`, `endgame*.json`, `mechanics*.json`; `zones.py` = PoE 1 shim |
 | Agent | `agent.py` (finds/tails the log, `--game`, `--solo`, replays from the character's start) |
 | Hub | `hub.py` (aiohttp routes in `make_app()`, WebSockets `/ws/agent` `/ws/view`, persistence, `racers()` = players of the race's game) |
-| Online mode | `access.py` (room key, join links, key-check middleware); LAN mode = no key, unchanged |
+| Online mode | `access.py` (room key, join links, key-check middleware), `tunnel.py` (Cloudflare quick tunnel via `cloudflared`, host only), `start_hub_online.bat`; LAN mode = no key, unchanged |
 | Race | `race.py` (splits = when each act was **finished**, gaps, lanes, records), `moments.py` (firsts, fastest, party merges, TV takeovers) |
 | Settings | `settings.py` (defaults + validation; `game`, `tv`, `takeover`, `clock`, `sounds`) |
 | Sounds | `sounds.py` (event catalogue, which event plays which sound, library in `sounds/`), `static/sounds/` built-ins (`tools/build_sounds.py`) |

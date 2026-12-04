@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import access  # noqa: E402
 import agent as agent_mod  # noqa: E402
 import hub as hub_mod  # noqa: E402
+import tunnel as tunnel_mod  # noqa: E402
 
 
 class JoinLinkTest(unittest.TestCase):
@@ -183,6 +184,73 @@ class RobustnessTest(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ConnectionResetError):
             await a._pump(Broken())
         self.assertEqual([e["text"] for e in a.pending], ["one", "two"])
+
+
+
+FAKE_CLOUDFLARED = """
+import random, sys, time
+print("INF Requesting new quick Tunnel on trycloudflare.com...", file=sys.stderr, flush=True)
+if "--no-url" in sys.argv:
+    sys.exit(1)
+name = "-".join(random.choice(["alpha", "brave", "cedar", "delta"]) + str(random.randint(0, 999)) for _ in range(3))
+print("INF |  https://%s.trycloudflare.com  |" % name, file=sys.stderr, flush=True)
+time.sleep(float(sys.argv[1]))
+"""
+
+
+class TunnelTest(unittest.IsolatedAsyncioTestCase):
+    def fake(self, *args):
+        script = Path(tempfile.mkdtemp()) / "fake_cloudflared.py"
+        script.write_text(FAKE_CLOUDFLARED, encoding="utf-8")
+        return [sys.executable, str(script), *args]
+
+    async def test_reads_the_address(self):
+        t = tunnel_mod.Tunnel(0, None, self.fake("30"))
+        url = await t.start()
+        self.assertRegex(url, r"^https://[a-z0-9-]+\.trycloudflare\.com$")
+        await t.stop()
+        self.assertIsNone(t.proc)
+
+    async def test_no_address_is_an_error(self):
+        t = tunnel_mod.Tunnel(0, None, self.fake("0", "--no-url"))
+        with self.assertRaises(RuntimeError):
+            await t.start()
+
+    async def test_restarts_with_a_new_address(self):
+        urls = []
+        old = tunnel_mod.RESTART_DELAY
+        tunnel_mod.RESTART_DELAY = 0
+        t = tunnel_mod.Tunnel(0, urls.append, self.fake("0.3"))   # cloudflared "crashes" after 0.3 s
+        task = asyncio.ensure_future(t.keep_running())
+        try:
+            for _ in range(100):
+                if len(urls) >= 2:
+                    break
+                await asyncio.sleep(0.1)
+        finally:
+            tunnel_mod.RESTART_DELAY = old
+            await t.stop()
+            task.cancel()
+        self.assertGreaterEqual(len(urls), 2)
+
+
+class AgentNewLinkTest(unittest.IsolatedAsyncioTestCase):
+    async def test_pasted_link_is_used_and_saved(self):
+        tmp = Path(tempfile.mkdtemp())
+        log = tmp / "Client.txt"
+        log.write_text("", encoding="utf-8")
+        old = agent_mod.CONFIG
+        agent_mod.CONFIG = tmp / "agent_config.json"
+        try:
+            a = agent_mod.Agent({"log": str(log), "player": "Kolby", "game": "poe1",
+                                 "hub": "https://old.trycloudflare.com/?key=abc"})
+            a.use_link("https://new.trycloudflare.com/?key=abc")
+            self.assertTrue(a.relink.is_set())
+            saved = json.loads(agent_mod.CONFIG.read_text(encoding="utf-8"))
+            self.assertEqual(saved["hub"], "https://new.trycloudflare.com/?key=abc")
+            self.assertEqual(await a.discover(), "https://new.trycloudflare.com/?key=abc")
+        finally:
+            agent_mod.CONFIG = old
 
 
 if __name__ == "__main__":

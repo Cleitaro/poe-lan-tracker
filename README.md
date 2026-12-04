@@ -98,17 +98,20 @@ Players don't have to be on the same network. One PC runs the hub in **online mo
 - Agents on the hub's own network still join on their own: the LAN beacon carries the key. So a night can mix LAN and remote players.
 - The key is saved in `hub_state.json`, so restarting the hub keeps the same join link. `python hub.py --online --new-key` makes a new key: the old link stops working, and open screens show the key page.
 
-**The host**
-1. Make the hub reachable from the internet, in one of these ways:
-   - **Tailscale** (free, every player installs it and joins the host's network): use the hub PC's Tailscale address, e.g. `http://100.101.102.103:8765`. The traffic is encrypted by Tailscale.
-   - **A tunnel** such as Cloudflare's `cloudflared tunnel --url http://localhost:8765`: it prints an `https://….trycloudflare.com` address. Nothing to set up on the router, and the traffic is encrypted.
-   - **Port forwarding** of TCP 8765 on the host's router to the hub PC, then `http://<public IP>:8765`. Works without extra software, but the traffic (including the key) is **not encrypted**: prefer the other two.
-2. Start the hub with that address:
-   ```
-   python hub.py --online --public-url https://….trycloudflare.com
-   ```
-   It prints the join link for everyone, the agent command, and a link for this network.
+**The host (easiest: a Cloudflare tunnel)**
+1. Once, on the hub PC only, install Cloudflare's free tunnel program: `winget install Cloudflare.cloudflared`. No account is needed, nothing to set up on the router, and the traffic is encrypted (HTTPS).
+2. Double-click **`start_hub_online.bat`** (or `python hub.py --online`). The hub opens a tunnel and prints:
+   - the **join link for everyone** (`https://….trycloudflare.com/?key=…`) and the agent command,
+   - a link for this network, and the room key.
 3. Send the join link to the players.
+
+The tunnel's address **changes each time the hub starts** (and if the tunnel drops, the hub opens a new one and prints a **NEW join link**). Send the new link; agents offer to paste it, browsers just open it. Cloudflare presents these free tunnels as meant for testing, with no uptime guarantee. They worked well in our tests (live updates, phones, agents), but if one misbehaves on the night, the other ways below work too.
+
+**Other ways to reach the hub** (give the address with `--public-url`; no tunnel is opened then):
+- **Tailscale** (free, every player installs it and joins the host's network): `python hub.py --online --public-url http://100.101.102.103:8765` with the hub PC's Tailscale address. Stable address, encrypted by Tailscale.
+- **Port forwarding** of TCP 8765 on the host's router to the hub PC: `--public-url http://<public IP>:8765`. No extra software, but the traffic (including the key) is **not encrypted**: prefer the other ways.
+
+Without cloudflared and without `--public-url`, online mode still works for this network only (the hub says how to fix that).
 
 **Each remote player**
 - Run the agent with the link: `poe-agent.exe --join "https://…/?key=…"` (or `python agent.py --join …`). On a first run without options, the agent also asks for the link (press Enter to look for a hub on the LAN instead). The link is saved in `agent_config.json`.
@@ -339,6 +342,8 @@ The hub gives each player a colour **and** a shape (circle, diamond, triangle, s
 - `logparse.py`: Client.txt parser and player state
 - `hub.py`: server, websockets, LAN beacon, persistence
 - `access.py`: online mode (room key, join links, the key check on every page and API)
+- `tunnel.py`: online mode's Cloudflare quick tunnel (finds and runs `cloudflared`, restarts it)
+- `start_hub_online.bat`: the hub in online mode
 - `static/app/`: new dashboard (`index.html`, `css/`, `js/` with one file per view), no build step
 - `static/classic.html`: previous dashboard
 - `static/fonts/`: Inter and Cinzel (SIL Open Font License, see the OFL files), served by the hub so no internet is needed

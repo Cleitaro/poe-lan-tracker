@@ -6,8 +6,9 @@ Run on one machine on the LAN (a player's PC, a laptop, a Raspberry Pi on the TV
 Then open http://<this-machine-ip>:8765 in any browser (/tv on the TV).
 Agents find the hub automatically through a UDP broadcast beacon.
 
-Online mode (players on other networks): python hub.py --online [--public-url https://…]
-Everything then needs the room key; the hub prints the join link to share.
+Online mode (players on other networks): python hub.py --online
+Everything then needs the room key; the hub prints the join link to share. Without
+--public-url, it opens a Cloudflare quick tunnel if cloudflared is installed.
 """
 from __future__ import annotations
 
@@ -28,6 +29,7 @@ import games
 import guides as guides_mod
 import settings as settings_mod
 import sounds as sounds_mod
+import tunnel as tunnel_mod
 from moments import MAX_MOMENT_AGE, RaceRules
 
 BEACON_PORT = 8766
@@ -810,7 +812,8 @@ def main() -> None:
     ap.add_argument("--online", action="store_true",
                     help="online mode: players on other networks can join; everything needs the room key")
     ap.add_argument("--public-url", metavar="URL",
-                    help="online mode: the address players outside the LAN use (tunnel, Tailscale, port forward)")
+                    help="online mode: the address players outside the LAN use (Tailscale, port forward, your own tunnel); "
+                         "default: a Cloudflare quick tunnel if cloudflared is installed")
     ap.add_argument("--new-key", action="store_true",
                     help="online mode: make a new room key (the old join link stops working)")
     args = ap.parse_args()
@@ -822,25 +825,54 @@ def main() -> None:
     if args.online:
         hub.go_online(args.public_url, args.new_key)
     app = make_app(hub)
+    lan = f"http://{lan_ip()}:{args.port}"
+    # Online without an address of its own: a Cloudflare quick tunnel, if cloudflared is installed.
+    use_tunnel = args.online and not args.public_url and tunnel_mod.find_cloudflared() is not None
+
+    def online_links(fresh: bool = False) -> None:
+        if hub.public_url:
+            link = access.join_link(hub.public_url, hub.key)
+            print(f"\n  {'NEW ' if fresh else ''}Join link for everyone:  {link}")
+            print(f'  Players\' agents:   poe-agent.exe --join "{link}"')
+            print(f'                     (or: python agent.py --join "{link}")')
+            if fresh:
+                print("  (the tunnel restarted, so the address changed: send this link again;"
+                      " agents offer to paste it)\n")
+        print(f"  On this network:   {access.join_link(lan, hub.key)}   (agents here join on their own)")
+        print(f"  Room key: {hub.key}   (python hub.py --online --new-key makes a new one)\n", flush=True)
+
+    def tunnel_url(url: str) -> None:
+        fresh = hub.public_url is not None and hub.public_url != url
+        hub.public_url = url
+        online_links(fresh)
 
     async def on_startup(_app):
         _app["tasks"] = [asyncio.create_task(hub.saver())]
         if not args.no_beacon:
             _app["tasks"].append(asyncio.create_task(hub.beacon()))
+        if use_tunnel:
+            print("  Opening a Cloudflare tunnel for players outside this network...", flush=True)
+            _app["tunnel"] = tunnel_mod.Tunnel(args.port, tunnel_url)
+            _app["tasks"].append(asyncio.create_task(_app["tunnel"].keep_running()))
+
+    async def on_cleanup(_app):
+        for t in _app["tasks"]:
+            t.cancel()
+        if "tunnel" in _app:
+            await _app["tunnel"].stop()
 
     app.on_startup.append(on_startup)
-    lan = f"http://{lan_ip()}:{args.port}"
+    app.on_cleanup.append(on_cleanup)
     if hub.key:
         print("\n  PoE LAN Tracker hub — ONLINE mode (everything needs the room key)")
-        if hub.public_url:
-            link = access.join_link(hub.public_url, hub.key)
-            print(f"  Join link for everyone:  {link}")
-            print(f"  Players' agents:         poe-agent.exe --join \"{link}\"")
-            print("                           (or: python agent.py --join "<link>")")
+        if not hub.public_url and not use_tunnel:
+            print("  No public address: only this network can join for now. For players elsewhere,"
+                  f"\n  install cloudflared ({tunnel_mod.INSTALL_HINT}) and restart,"
+                  "\n  or give an address with --public-url (Tailscale, port forwarding).")
+        if use_tunnel:
+            print(f"  On this network:   {access.join_link(lan, hub.key)}   (the link for everyone follows)")
         else:
-            print("  No public address given (--public-url): only this network can join for now.")
-        print(f"  On this network:         {access.join_link(lan, hub.key)}   (agents here join on their own)")
-        print(f"  Room key: {hub.key}   (python hub.py --online --new-key makes a new one)")
+            online_links()
     else:
         print(f"\n  PoE LAN Tracker hub — dashboard: {lan}   (TV: {lan}/tv)")
         others = sorted(set(all_ips()) - {lan_ip()})
@@ -849,7 +881,7 @@ def main() -> None:
                   + "\n  (if the first address doesn't work from another PC, try these)")
     print(f"  State file: {args.state}")
     print(f"  Sounds folder: {args.sounds}")
-    print(f"  Guides folder: {args.guides}   (leveling guide: {lan}/guide)\n")
+    print(f"  Guides folder: {args.guides}   (leveling guide: {lan}/guide)\n", flush=True)
     web.run_app(app, port=args.port, print=None)
 
 
