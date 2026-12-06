@@ -5,6 +5,10 @@ Run on one machine on the LAN (a player's PC, a laptop, a Raspberry Pi on the TV
 
 Then open http://<this-machine-ip>:8765 in any browser (/tv on the TV).
 Agents find the hub automatically through a UDP broadcast beacon.
+
+Online mode (players on other networks): python hub.py --online
+Everything then needs the room key; the hub prints the join link to share. Without
+--public-url, it opens a Cloudflare quick tunnel if cloudflared is installed.
 """
 from __future__ import annotations
 
@@ -19,17 +23,21 @@ from pathlib import Path
 
 from aiohttp import WSMsgType, web
 
+import access
 import race as race_mod
 import games
 import guides as guides_mod
 import settings as settings_mod
 import sounds as sounds_mod
+import tunnel as tunnel_mod
 from moments import MAX_MOMENT_AGE, RaceRules
 
 BEACON_PORT = 8766
 APP_ID = "poe-lan-tracker"
 BASE = Path(__file__).resolve().parent
 MAX_EVENTS = 200
+VIEW_BACKLOG = 300     # messages waiting for one screen; more = it's stuck: drop it (it reconnects)
+SEND_TIMEOUT = 10      # s for one message to one screen or agent
 PARTNER_MEMORY = 180   # s: "was partied with" still counts this long after leaving the instance
 # Player identity: a colour AND a shape, so players are never told apart by colour alone.
 # The dashboard draws each sigil name (static/app/js/sigils.js).
@@ -81,7 +89,10 @@ class Hub:
         self.rules = RaceRules()
         self.summary: dict = {}
         self._summary_json = ""
-        self.views: set[web.WebSocketResponse] = set()
+        self.views: dict[web.WebSocketResponse, asyncio.Queue] = {}   # screen -> messages to send
+        self.key: str | None = None          # online mode: the room key (None = LAN mode, all open)
+        self.saved_key: str | None = None    # kept in the state file, so a restart keeps the join link
+        self.public_url: str | None = None   # online mode: the address players outside the LAN use
         self.agent_ws: dict[str, web.WebSocketResponse] = {}
         self.sent_excl: dict[str, list[str]] = {}
         self._dirty = False
@@ -93,6 +104,7 @@ class Hub:
             return
         try:
             data = json.loads(self.state_file.read_text(encoding="utf-8"))
+            self.saved_key = data.get("key")
             self.players = data.get("players", {})
             for p in self.players.values():
                 p["online"] = False
@@ -113,15 +125,28 @@ class Hub:
             slot += 1
         return slot
 
+    def save(self) -> None:
+        self._dirty = False
+        data = {"players": self.players, "events": self.events, "race": self.race,
+                "settings": self.settings, "rules": self.rules.to_json()}
+        if self.saved_key:
+            data["key"] = self.saved_key
+        self.state_file.write_text(json.dumps(data), encoding="utf-8")
+
+    def go_online(self, public_url: str | None = None, new_key: bool = False) -> str:
+        """Online mode: the saved room key (a new one the first time, or when asked)."""
+        if new_key or not self.saved_key:
+            self.saved_key = access.new_key()
+            self.save()
+        self.key = self.saved_key
+        self.public_url = public_url.rstrip("/") if public_url else None
+        return self.key
+
     async def saver(self) -> None:
         while True:
             await asyncio.sleep(5)
             if self._dirty:
-                self._dirty = False
-                self.state_file.write_text(json.dumps({
-                    "players": self.players, "events": self.events, "race": self.race,
-                    "settings": self.settings, "rules": self.rules.to_json(),
-                }), encoding="utf-8")
+                self.save()
 
     # ---------------------------------------------------------------- helpers
     @property
@@ -165,15 +190,36 @@ class Hub:
         return {**self.race, "effective_start": self.race_start()}
 
     async def broadcast(self, msg: dict) -> None:
+        """Queue `msg` for every screen. Each screen has its own sender, so a slow phone on
+        a bad connection never holds up the TV; one that falls too far behind is dropped
+        (it reconnects and gets everything again)."""
         data = json.dumps(msg)
-        dead = []
-        for ws in self.views:
+        for ws, queue in list(self.views.items()):
             try:
-                await ws.send_str(data)
-            except Exception:  # noqa: BLE001
-                dead.append(ws)
-        for ws in dead:
-            self.views.discard(ws)
+                queue.put_nowait(data)
+            except asyncio.QueueFull:
+                log.info("a screen fell behind: dropped (it will reconnect)")
+                self.views.pop(ws, None)
+                asyncio.ensure_future(ws.close())
+
+    @staticmethod
+    async def _sender(ws: web.WebSocketResponse, queue: asyncio.Queue) -> None:
+        while True:
+            data = await queue.get()
+            try:
+                await asyncio.wait_for(ws.send_str(data), SEND_TIMEOUT)
+            except Exception:  # noqa: BLE001  (gone or stuck: the screen reconnects)
+                await ws.close()
+                return
+
+    @staticmethod
+    async def to_agent(ws: web.WebSocketResponse, msg: dict) -> bool:
+        """Send to an agent without letting a bad connection stall the hub."""
+        try:
+            await asyncio.wait_for(ws.send_json(msg), SEND_TIMEOUT)
+            return True
+        except Exception:  # noqa: BLE001
+            return False
 
     async def play(self, keys: list[str], ev: dict, moments: list[dict] | None = None) -> None:
         """Ask the TV to play the sound for the first of `keys` that has one.
@@ -206,7 +252,7 @@ class Hub:
             "layout": self.game.layout,
             "library": self.library.listing(),
             "guides": self.guides.listing(),
-            "hub_url": f"http://{lan_ip()}:{self.port}",
+            "hub_url": self.public_url or f"http://{lan_ip()}:{self.port}",
         }
 
     TS_KEYS = {"entered_at", "started", "stint_start", "first_map_at", "last_log_at", "start", "last_ts"}
@@ -296,10 +342,7 @@ class Hub:
             ws = self.agent_ws.get(pname)
             if ws is not None and self.sent_excl.get(pname) != excl:
                 self.sent_excl[pname] = excl
-                try:
-                    await ws.send_json({"type": "exclude", "names": excl})
-                except Exception:  # noqa: BLE001
-                    pass
+                await self.to_agent(ws, {"type": "exclude", "names": excl})
         return changed
 
     async def push_players(self, names: list[str] | None = None) -> None:
@@ -348,7 +391,7 @@ class Hub:
                     rec["host"] = request.remote
                     self.agent_ws[name] = ws
                     self.sent_excl.pop(name, None)
-                    await ws.send_json({"type": "clock", "cap": self.settings["clock"]["silence_min"] * 60})
+                    await self.to_agent(ws, {"type": "clock", "cap": self.settings["clock"]["silence_min"] * 60})
                     log.info("agent connected: %s (%s)", name, request.remote)
                     await self.play(["player_join"], {"ts": time.time(), "player": name})
                     await self.push_players([name])
@@ -439,13 +482,16 @@ class Hub:
     async def ws_view(self, request: web.Request) -> web.WebSocketResponse:
         ws = web.WebSocketResponse(heartbeat=20)
         await ws.prepare(request)
-        self.views.add(ws)
-        await ws.send_str(json.dumps(self.full_payload()))
+        queue: asyncio.Queue = asyncio.Queue(VIEW_BACKLOG)
+        queue.put_nowait(json.dumps(self.full_payload()))   # first, then every update after it
+        self.views[ws] = queue
+        sender = asyncio.create_task(self._sender(ws, queue))
         try:
             async for _ in ws:
                 pass
         finally:
-            self.views.discard(ws)
+            self.views.pop(ws, None)
+            sender.cancel()
         return ws
 
     async def api_race(self, request: web.Request) -> web.Response:
@@ -504,10 +550,7 @@ class Hub:
             await self.update_summary()
             await self.broadcast(self.full_payload())
         for ws in list(self.agent_ws.values()):   # personal clocks: silence threshold
-            try:
-                await ws.send_json({"type": "clock", "cap": self.settings["clock"]["silence_min"] * 60})
-            except Exception:  # noqa: BLE001
-                pass
+            await self.to_agent(ws, {"type": "clock", "cap": self.settings["clock"]["silence_min"] * 60})
         await self.update_summary()             # clock mode changes every split
         return web.json_response(self.settings)
 
@@ -518,7 +561,8 @@ class Hub:
         ws = self.agent_ws.get(player)
         if ws is None:
             raise web.HTTPConflict(text=f"{player} is offline")
-        await ws.send_json({"type": "set_character", "name": char})
+        if not await self.to_agent(ws, {"type": "set_character", "name": char}):
+            raise web.HTTPConflict(text=f"{player}'s PC did not answer")
         log.info("%s: follow %s", player, char or "auto")
         return web.json_response({"ok": True})
 
@@ -687,10 +731,16 @@ class Hub:
         return web.FileResponse(BASE / "static" / "classic.html")
 
     # ---------------------------------------------------------------- discovery
+    def beacon_info(self) -> dict:
+        info = {"app": APP_ID, "port": self.port}
+        if self.key:   # online mode: PCs on this LAN are trusted, so they join without the link
+            info["key"] = self.key
+        return info
+
     async def beacon(self) -> None:
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-        payload = json.dumps({"app": APP_ID, "port": self.port}).encode()
+        payload = json.dumps(self.beacon_info()).encode()
         while True:
             try:
                 sock.sendto(payload, ("255.255.255.255", BEACON_PORT))
@@ -699,20 +749,8 @@ class Hub:
             await asyncio.sleep(2)
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser(description="PoE LAN Tracker hub")
-    ap.add_argument("--port", type=int, default=8765)
-    ap.add_argument("--no-beacon", action="store_true", help="disable LAN auto-discovery")
-    ap.add_argument("--state", default=str(BASE / "hub_state.json"),
-                    help="file where the hub keeps players/events between restarts")
-    ap.add_argument("--sounds", default=str(BASE / "sounds"),
-                    help="folder for uploaded TV sounds (kept when you update the tracker)")
-    ap.add_argument("--guides", default=str(BASE / "guides"),
-                    help="folder for the leveling guides (copy it to take your guides along)")
-    args = ap.parse_args()
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
-
-    hub = Hub(args.port, Path(args.state), Path(args.sounds), Path(args.guides))
+def make_app(hub: Hub) -> web.Application:
+    """The web app: every route, behind the room-key check (which lets all through in LAN mode)."""
     @web.middleware
     async def no_stale_files(request, handler):
         # Browsers must re-check the dashboard's files, so an update is picked up on reload.
@@ -721,7 +759,7 @@ def main() -> None:
             resp.headers["Cache-Control"] = "no-cache"
         return resp
 
-    app = web.Application(middlewares=[no_stale_files],
+    app = web.Application(middlewares=[access.middleware(lambda: hub.key), no_stale_files],
                           client_max_size=max(sounds_mod.MAX_FILE, guides_mod.MAX_FILE) + 256 * 1024)
     app.add_routes([
         web.get("/", hub.index),
@@ -758,22 +796,92 @@ def main() -> None:
         web.get("/guides/img/{name}", hub.guide_image),
         web.static("/static", BASE / "static"),
     ])
+    return app
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="PoE LAN Tracker hub")
+    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--no-beacon", action="store_true", help="disable LAN auto-discovery")
+    ap.add_argument("--state", default=str(BASE / "hub_state.json"),
+                    help="file where the hub keeps players/events between restarts")
+    ap.add_argument("--sounds", default=str(BASE / "sounds"),
+                    help="folder for uploaded TV sounds (kept when you update the tracker)")
+    ap.add_argument("--guides", default=str(BASE / "guides"),
+                    help="folder for the leveling guides (copy it to take your guides along)")
+    ap.add_argument("--online", action="store_true",
+                    help="online mode: players on other networks can join; everything needs the room key")
+    ap.add_argument("--public-url", metavar="URL",
+                    help="online mode: the address players outside the LAN use (Tailscale, port forward, your own tunnel); "
+                         "default: a Cloudflare quick tunnel if cloudflared is installed")
+    ap.add_argument("--new-key", action="store_true",
+                    help="online mode: make a new room key (the old join link stops working)")
+    args = ap.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+    if (args.public_url or args.new_key) and not args.online:
+        ap.error("--public-url and --new-key go with --online")
+
+    hub = Hub(args.port, Path(args.state), Path(args.sounds), Path(args.guides))
+    if args.online:
+        hub.go_online(args.public_url, args.new_key)
+    app = make_app(hub)
+    lan = f"http://{lan_ip()}:{args.port}"
+    # Online without an address of its own: a Cloudflare quick tunnel, if cloudflared is installed.
+    use_tunnel = args.online and not args.public_url and tunnel_mod.find_cloudflared() is not None
+
+    def online_links(fresh: bool = False) -> None:
+        if hub.public_url:
+            link = access.join_link(hub.public_url, hub.key)
+            print(f"\n  {'NEW ' if fresh else ''}Join link for everyone:  {link}")
+            print(f'  Players\' agents:   poe-agent.exe --join "{link}"')
+            print(f'                     (or: python agent.py --join "{link}")')
+            if fresh:
+                print("  (the tunnel restarted, so the address changed: send this link again;"
+                      " agents offer to paste it)\n")
+        print(f"  On this network:   {access.join_link(lan, hub.key)}   (agents here join on their own)")
+        print(f"  Room key: {hub.key}   (python hub.py --online --new-key makes a new one)\n", flush=True)
+
+    def tunnel_url(url: str) -> None:
+        fresh = hub.public_url is not None and hub.public_url != url
+        hub.public_url = url
+        online_links(fresh)
 
     async def on_startup(_app):
         _app["tasks"] = [asyncio.create_task(hub.saver())]
         if not args.no_beacon:
             _app["tasks"].append(asyncio.create_task(hub.beacon()))
+        if use_tunnel:
+            print("  Opening a Cloudflare tunnel for players outside this network...", flush=True)
+            _app["tunnel"] = tunnel_mod.Tunnel(args.port, tunnel_url)
+            _app["tasks"].append(asyncio.create_task(_app["tunnel"].keep_running()))
+
+    async def on_cleanup(_app):
+        for t in _app["tasks"]:
+            t.cancel()
+        if "tunnel" in _app:
+            await _app["tunnel"].stop()
 
     app.on_startup.append(on_startup)
-    print(f"\n  PoE LAN Tracker hub — dashboard: http://{lan_ip()}:{args.port}"
-          f"   (TV: http://{lan_ip()}:{args.port}/tv)")
-    others = sorted(set(all_ips()) - {lan_ip()})
-    if others:
-        print("  This PC also has: " + ", ".join(f"http://{ip}:{args.port}" for ip in others)
-              + "\n  (if the first address doesn't work from another PC, try these)")
+    app.on_cleanup.append(on_cleanup)
+    if hub.key:
+        print("\n  PoE LAN Tracker hub — ONLINE mode (everything needs the room key)")
+        if not hub.public_url and not use_tunnel:
+            print("  No public address: only this network can join for now. For players elsewhere,"
+                  f"\n  install cloudflared ({tunnel_mod.INSTALL_HINT}) and restart,"
+                  "\n  or give an address with --public-url (Tailscale, port forwarding).")
+        if use_tunnel:
+            print(f"  On this network:   {access.join_link(lan, hub.key)}   (the link for everyone follows)")
+        else:
+            online_links()
+    else:
+        print(f"\n  PoE LAN Tracker hub — dashboard: {lan}   (TV: {lan}/tv)")
+        others = sorted(set(all_ips()) - {lan_ip()})
+        if others:
+            print("  This PC also has: " + ", ".join(f"http://{ip}:{args.port}" for ip in others)
+                  + "\n  (if the first address doesn't work from another PC, try these)")
     print(f"  State file: {args.state}")
     print(f"  Sounds folder: {args.sounds}")
-    print(f"  Guides folder: {args.guides}   (leveling guide: http://{lan_ip()}:{args.port}/guide)\n")
+    print(f"  Guides folder: {args.guides}   (leveling guide: {lan}/guide)\n", flush=True)
     web.run_app(app, port=args.port, print=None)
 
 
