@@ -1,8 +1,10 @@
 {
-  "_comment": "Path of Exile 2: NPC speaker (as written in Client.txt before the colon) -> mechanic label shown on map runs. Mechanics in side areas (Expedition, Abyss) are added from endgame_poe2.json. Best effort: edit freely.",
+  "_comment": "Path of Exile 2: NPC speaker (as written in Client.txt before the colon) -> mechanic label shown on map runs. Mechanics in side areas (Expedition, Abyss) are added from endgame_poe2.json. English, then French names. Best effort: edit freely.",
   "Tujen, the Haggler": "Expedition",
   "Rog, the Dealer": "Expedition",
   "Gwennen, the Gambler": "Expedition",
   "Dannig, Warrior Skald": "Expedition",
-  "Strange Voice": "Delirium"
+  "Strange Voice": "Delirium",
+  "Dannig, le Guerrier scalde": "Expedition",
+  "Voix étrange": "Delirium"
 }

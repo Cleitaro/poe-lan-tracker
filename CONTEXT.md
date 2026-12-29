@@ -67,7 +67,7 @@ A live dashboard for a **Path of Exile 1 or Path of Exile 2 LAN party league sta
 | `static/app/js/tv/scenes.js` | TV scenes: Race, Endgame and "The Night so far". |
 | `static/app/js/ui/settings.js`, `picker.js` | Settings dialog and the character picker. |
 | `static/app/css/*` | `tokens.css` (design tokens), `base.css`, `desktop.css`, `tv.css`, `phone.css`, `dialogs.css`. |
-| `tests/test_step2.py`, `tests/test_clock.py`, `tests/test_sounds.py`, `tests/test_guides.py`, `tests/test_poe2.py`, `tests/test_online.py` | 80 unittest tests. Run them with `python3 -m unittest discover -s tests`. All pass. |
+| `tests/test_step2.py`, `tests/test_clock.py`, `tests/test_sounds.py`, `tests/test_guides.py`, `tests/test_poe2.py`, `tests/test_online.py`, `tests/test_french.py` | 85 unittest tests. Run them with `python3 -m unittest discover -s tests`. All pass. |
 
 ## 4. Log parsing (Client.txt)
 
@@ -85,7 +85,8 @@ A live dashboard for a **Path of Exile 1 or Path of Exile 2 LAN party league sta
   - Each player can use auto mode or pin a name.
   - The hub resolves conflicts.
   - The dashboard has a picker.
-- **Known gap:** the French client's death and AFK lines are **not supported yet**.
+- **French client (Dec 29, 2026, issue #3):** `vient de mourir.`, `Le mode Absent (AFK) est désormais activé / désactivé`, `a atteint le niveau N.` and `Vous êtes à présent dans : X.` (that line can start with `<<set:M>>` display tags). The wording comes from the game's own text (PoE 2) and real French PoE 1 lines (the poe-log-events test data). Mechanics: French NPC names in `mechanics*.json`; not found yet: The Elder, and the full names of Tujen, Rog and Gwennen. The game's class names stay in the client's language. Not checked yet with a full French log.
+- **Known gap:** other languages (deaths and AFK).
 
 ## 5. Race clock (global setting)
 
@@ -215,7 +216,7 @@ Decisions taken (Dec 4, 2026, GitHub issue #7): one hub for LAN and remote playe
 
 1. **Real-game rehearsal** with actual Client.txt files on all PCs before the league start.
    - **Done (Dec 3): a real PoE 2 Client.txt** (94 MB, May–Dec 2026, 0.4–0.5.5, English client) was replayed: level-up, death, AFK and area lines match the PoE 1 formats; 9 new characters detected correctly (including a deleted-and-recreated name); the campaign ended on the first map each time. Fixes: `G_Endgame_Town` (the Ziggurat Refuge) is now an endgame town, `IncursionTemple` a league area ("Incursion"). Known: automatic detection can follow a lower-level friend when helping them in an early zone (the area-level fit rule, same as PoE 1); pinning the character avoids it. Include the TV sounds: check the volume on the real TV and that the browser voice exists on that PC.
-2. **French client support** for the death and AFK lines (and any other localized lines).
+2. **French client:** replay a full real French log (deaths, AFK, how NPC lines are written).
 3. **Remove `/classic`** once the v2 UI is validated in a real session.
 4. **Per-player sounds** (deferred from the sounds feature).
 5. **Leveling guide phase 3:** steps within an act, PoB import, overlay window.

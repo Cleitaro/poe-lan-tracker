@@ -1,5 +1,5 @@
 {
-  "_comment": "NPC speaker (as written in Client.txt before the colon) -> mechanic label shown on map runs. Best effort: edit freely.",
+  "_comment": "NPC speaker (as written in Client.txt before the colon) -> mechanic label shown on map runs. English, then French names. Best effort: edit freely.",
   "Einhar, Beastmaster": "Bestiary",
   "Alva, Master Explorer": "Incursion",
   "Niko, Master of the Depths": "Niko",
@@ -16,5 +16,17 @@
   "Tujen, the Haggler": "Expedition",
   "Rog, the Dealer": "Expedition",
   "Gwennen, the Gambler": "Expedition",
-  "Dannig, Warrior Skald": "Expedition"
+  "Dannig, Warrior Skald": "Expedition",
+  "Einhar, Maître des Bêtes": "Bestiary",
+  "Alva, Maître-exploratrice": "Incursion",
+  "Niko, Maître des Profondeurs": "Niko",
+  "Jun, Maître-cryptologue": "Betrayal",
+  "Sœur Cassia": "Blight",
+  "Le Maître des Épreuves": "Ultimatum",
+  "Voix étrange": "Delirium",
+  "Zana, Maître-cartographe": "Zana",
+  "La Prodige": "Maven",
+  "Sirus, l'Éveilleur de Mondes": "Sirus",
+  "Le Façonneur": "Shaper",
+  "Dannig, le Guerrier scalde": "Expedition"
 }
