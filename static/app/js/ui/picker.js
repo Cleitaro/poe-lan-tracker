@@ -75,6 +75,9 @@ function body(p) {
   if (conflict?.kind === "same") {
     status = `<strong>${esc(conflict.character)} is on two cards</strong>
       <span>${esc(joinNames([p.name, ...conflict.with]))} follow the same character. Pick ${esc(p.name)}’s own character, or Automatic, so each card shows one player.</span>`;
+  } else if (conflict?.kind === "unsure") {
+    status = `<strong>Which one is ${esc(p.name)}’s character?</strong>
+      <span>${esc(joinNames([p.name, ...conflict.with]))} have the same level-ups in their logs, so the tracker can’t tell them apart. Pick ${esc(p.name)}’s own character.</span>`;
   } else if (!conflict && manual) {
     // This card's pin leaves another card with nothing to follow.
     const victims = Object.values(state.players).filter((q) => {

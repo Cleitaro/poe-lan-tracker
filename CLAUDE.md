@@ -19,7 +19,7 @@ A live dashboard for a **Path of Exile 1 or 2 LAN league start** (3–6 players 
 
 ```bash
 python -m pip install -r requirements.txt
-python -m unittest discover -s tests          # 98 tests, all must pass (one needs node)
+python -m unittest discover -s tests          # 106 tests, all must pass (one needs node)
 python demo.py                                # hub + 5 simulated players → http://localhost:8765
 python demo.py --poe2                         # same night in Path of Exile 2
 python hub.py                                 # real hub (port 8765, UDP beacon 8766)

@@ -65,7 +65,8 @@ class Sim:
         self.a = a
         self.game = games.get(a.game)
         self.p = PROFILES[self.game.id]
-        self.rng = random.Random(a.rng)
+        self.rng = random.Random(a.rng)      # route and pace: the same for a party with the same --rng
+        self.own = random.Random(None if a.rng is None else f"{a.name}:{a.rng}")   # level-ups, deaths
         self.path = Path(a.out)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.level = 1
@@ -78,7 +79,7 @@ class Sim:
         targets = [self.path]
         # Worst case for character detection: our level-ups/deaths also show up in a
         # party member's log (some of the time).
-        if party and self.a.party_log and self.rng.random() < self.a.party_rate:
+        if party and self.a.party_log and self.own.random() < self.a.party_rate:
             targets.append(Path(self.a.party_log))
         for path in targets:
             with path.open("a", encoding="utf-8") as f:
@@ -97,10 +98,10 @@ class Sim:
         self.write("DEBUG", f'Generating level {level} area "{area}" with seed {seed}', ts)
         return seed
 
-    def level_up(self, ts: float | None = None) -> None:
+    def level_up(self, ts: float | None = None, party: bool = True) -> None:
         if self.level < 100:
             self.level += 1
-            self.write("INFO", f": {self.a.name} ({self.a.cls}) is now level {self.level}", ts, party=True)
+            self.write("INFO", f": {self.a.name} ({self.a.cls}) is now level {self.level}", ts, party=party)
 
     def die(self) -> None:
         self.write("INFO", f": {self.a.name} has been slain.", party=True)
@@ -114,6 +115,8 @@ class Sim:
         self.level = max(1, r[0]["level"] - 1) if self.a.start_zone else 1
         if self.a.start_zone:   # started earlier: the character's first steps, in the past
             self.gen(self.game.start_zone, 1, ts=time.time() - self.a.start_zone * 70 / self.a.speed)
+            self.level -= 1                      # alone at first: the last level-up before grouping
+            self.level_up(ts=time.time() - 1, party=False)
         for i, z in enumerate(r):
             if self.a.afk_after and i == self.a.afk_after:
                 self.afk_break()
@@ -122,9 +125,9 @@ class Sim:
             steps = max(1, int(stay / 8))
             for _ in range(steps):
                 self.wait(stay / steps)
-                if self.level < z["level"] + 1 and self.rng.random() < 0.35:
+                if self.level < z["level"] + 1 and self.own.random() < 0.35:
                     self.level_up()
-            if not z.get("town") and self.rng.random() < self.a.death_rate:
+            if not z.get("town") and self.own.random() < self.a.death_rate:
                 self.die()
 
     def backfill_campaign(self) -> None:
@@ -166,9 +169,9 @@ class Sim:
                 self.gen(p["side"], base + tier)
                 self.wait(30)
                 self.gen(area, base + tier, seed)
-            if self.rng.random() < self.a.death_rate * 1.5:
+            if self.own.random() < self.a.death_rate * 1.5:
                 self.die()
-            if self.rng.random() < 0.3:
+            if self.own.random() < 0.3:
                 self.level_up()
             if i < portals:
                 self.gen(*hideout)

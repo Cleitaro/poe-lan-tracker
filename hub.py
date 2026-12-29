@@ -38,6 +38,7 @@ BASE = Path(__file__).resolve().parent
 MAX_EVENTS = 200
 VIEW_BACKLOG = 300     # messages waiting for one screen; more = it's stuck: drop it (it reconnects)
 SEND_TIMEOUT = 10      # s for one message to one screen or agent
+SETTLE = 2             # s without news about a character name before deciding whose it is
 PARTNER_MEMORY = 180   # s: "was partied with" still counts this long after leaving the instance
 # Player identity: a colour AND a shape, so players are never told apart by colour alone.
 # The dashboard draws each sigil name (static/app/js/sigils.js).
@@ -96,6 +97,9 @@ class Hub:
         self.public_url: str | None = None   # online mode: the address players outside the LAN use
         self.agent_ws: dict[str, web.WebSocketResponse] = {}
         self.sent_excl: dict[str, list[str]] = {}
+        self.names: dict[str, dict] = {}     # character name -> {counts, since, owner, tied}
+        self.clock = time.monotonic
+        self._decide_timer: asyncio.TimerHandle | None = None
         self._dirty = False
         self._load()
 
@@ -308,10 +312,15 @@ class Hub:
 
         A name belongs to the agent that set it manually, else to the agent whose log has
         the most recent level-ups for it (your own character levels in your log every
-        time; a teammate's only shows up while grouped). Other agents are told to ignore
-        it. Equal scores on two agents following the same name = conflict, shown on the
-        dashboard so a player can pick.
+        time; a teammate's only shows up while grouped). Other agents are told to ignore it.
+
+        Partied players see the same level-up on two PCs, which report it a moment apart: a
+        name's owner is only decided again once its counts have been still for SETTLE
+        seconds, else the first PC to report would win it. Equal scores after that: the PC
+        whose own character isn't known yet gets it, if there is only one. Otherwise nobody
+        does, and the cards ask for someone to pick (conflict).
         """
+        now = self.clock()
         cands: dict[str, list] = {}
         for pname, rec in self.players.items():
             st = rec.get("state") or {}
@@ -320,28 +329,42 @@ class Hub:
             manual = st.get("character") if st.get("follow_mode") == "manual" else None
             seen = st.get("seen") or []
             for c in seen:
-                score = (1 if c["name"] == manual else 0, c.get("recent", 0), c.get("total", 0))
-                cands.setdefault(c["name"], []).append((score, pname))
+                if c["name"] == manual or c.get("total", 0):    # only seen dying: says nothing
+                    score = (1 if c["name"] == manual else 0, c.get("recent", 0), c.get("total", 0))
+                    cands.setdefault(c["name"], []).append((score, pname))
             if manual and not any(c["name"] == manual for c in seen):
                 cands.setdefault(manual, []).append(((1, 0, 0), pname))
-        owners: dict[str, str] = {}
-        tied: dict[str, list[str]] = {}
+
+        self.names = {char: n for char, n in self.names.items() if char in cands}
+        waits = []
         for char, lst in cands.items():
             lst.sort(reverse=True)
-            if len(lst) == 1 or lst[0][0] > lst[1][0]:
-                owners[char] = lst[0][1]
-            else:
-                tied[char] = [p for sc, p in lst if sc == lst[0][0]]
+            n = self.names.setdefault(char, {"counts": None, "since": now, "owner": None, "tied": []})
+            if n["counts"] != lst:
+                n["counts"], n["since"] = lst, now
+            # Partied PCs can log two level-ups in another order, so their recent counts (over
+            # a window) differ a little: then the total decides.
+            near = [(sc[2], p) for sc, p in lst if sc[0] == lst[0][0][0] and sc[1] >= lst[0][0][1] - 2]
+            top = [p for total, p in near if total == max(near)[0]]
+            left = n["since"] + SETTLE - now
+            if left > 0 and not lst[0][0][0]:        # a manual choice needs no waiting
+                waits.append(left)
+                continue
+            n["owner"], n["tied"] = (top[0], []) if len(top) == 1 else (None, top)
+        owners = {char: n["owner"] for char, n in self.names.items() if n["owner"]}
+        for char, n in self.names.items():
+            free = [p for p in n["tied"] if p not in owners.values()]
+            if len(free) == 1 and not n["counts"][0][0][0]:
+                n["owner"], n["tied"] = free[0], []
+                owners[char] = free[0]
+        self._decide_in(min(waits) if waits else None)
+
         changed = []
         for pname, rec in self.players.items():
-            st = rec.get("state") or {}
-            follow = st.get("character")
-            conflict = None
-            if follow in tied and pname in tied[follow]:
-                others = [p for p in tied[follow] if p != pname
-                          and (self.players[p].get("state") or {}).get("character") == follow]
-                if others:
-                    conflict = {"character": follow, "with": others}
+            follow = (rec.get("state") or {}).get("character")
+            tied = self.names.get(follow, {}).get("tied") or []
+            conflict = ({"character": follow, "with": [p for p in tied if p != pname]}
+                        if pname in tied else None)
             if rec.get("conflict") != conflict:
                 rec["conflict"] = conflict
                 changed.append(pname)
@@ -351,6 +374,15 @@ class Hub:
                 self.sent_excl[pname] = excl
                 await self.to_agent(ws, {"type": "exclude", "names": excl})
         return changed
+
+    def _decide_in(self, seconds: float | None) -> None:
+        """Look at the names again when the ones still waiting have settled."""
+        if self._decide_timer:
+            self._decide_timer.cancel()
+            self._decide_timer = None
+        if seconds is not None:
+            self._decide_timer = asyncio.get_running_loop().call_later(
+                seconds + 0.01, lambda: asyncio.ensure_future(self.push_players([])))
 
     async def push_players(self, names: list[str] | None = None) -> None:
         together = self._together()

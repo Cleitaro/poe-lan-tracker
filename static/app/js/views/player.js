@@ -8,7 +8,7 @@ import { esc, ordinal } from "../format.js";
 import { live, playerClock } from "../live.js";
 import { sigilSvg } from "../sigils.js";
 import {
-  phaseOf, placeOf, inEndgame, gapText, splitText, conflictOf, timeSplit, joinNames, clockMode, actList, actShort, endAct,
+  phaseOf, placeOf, inEndgame, gapText, splitText, conflictOf, conflictText, timeSplit, joinNames, clockMode, actList, actShort, endAct,
 } from "../model.js";
 import { patch } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
@@ -93,9 +93,7 @@ function body(p) {
       </div>
       <button type="button" class="btn" aria-haspopup="dialog" data-action="p-pick" data-key="p-pick">Change</button>
     </div>
-    ${conflict ? `<div class="card-warn">${icon("warn", 18)}<span>${conflict.kind === "same"
-      ? `Same character as ${esc(joinNames(conflict.with))}’s card`
-      : `${esc(conflict.by)}’s card is pinned to ${esc(conflict.character)}, from this log`}</span></div>` : ""}
+    ${conflict ? `<div class="card-warn">${icon("warn", 18)}<span>${esc(conflictText(conflict))}</span></div>` : ""}
   </section>
 
   <section class="p-box" aria-labelledby="pp-snd">
