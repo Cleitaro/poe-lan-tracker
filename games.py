@@ -154,8 +154,7 @@ GAMES: dict[str, Game] = {
                             *_steam("Path of Exile", "logs", "Client.txt"),
                             r"C:\Program Files\Epic Games\PathOfExile\logs\Client.txt"]),
     "poe2": Poe2("poe2", "Path of Exile 2", "zones_poe2.json", "endgame_poe2.json", "mechanics_poe2.json",
-                 # 1.0 has six acts: their columns exist from the start, and new act zones are
-                 # placed by their id until the data is refreshed.
+                 # Zones of an act that are missing from the data are placed by their id.
                  start_zone="G1_1", min_acts=6, end_kinds=("map", "boss"), tier_base=64, tier_max=16,
                  log_paths=[r"C:\Program Files (x86)\Grinding Gear Games\Path of Exile 2\logs\Client.txt",
                             r"C:\Program Files\Grinding Gear Games\Path of Exile 2\logs\Client.txt",

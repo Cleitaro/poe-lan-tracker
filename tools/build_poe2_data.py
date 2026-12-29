@@ -11,9 +11,9 @@ the game files, refreshed after patches. Writes, next to hub.py:
 
 The act structure comes from the area ids, so whatever the game ships is picked up:
     G<n>_...    Act n (main campaign)
-    P<n>_...    Interludes (Early Access, between Act 4 and the endgame): one extra
+    P<n>_...    Interludes (Early Access only, gone in 1.0): one extra
                 segment after the last main act, only while the game has no Act 5 yet
-Run it again after a patch that adds or changes acts (e.g. the 1.0 launch).
+Run it again after a patch that adds or changes acts, maps or league areas.
 """
 from __future__ import annotations
 
@@ -47,6 +47,7 @@ LEAGUE = [  # (id pattern, kind, label)
     (r"^Abyss_", "subarea", "Abyss"),
     (r"^Delirium_", "league", "Delirium"),
     (r"^ChayulaLeague", "league", "Breach"),
+    (r"^Conquerors_", "league", "Conquerors"),               # 1.0 league: villages, castles (Act 1 on)
 ]
 
 
