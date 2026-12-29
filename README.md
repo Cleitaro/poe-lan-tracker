@@ -171,7 +171,7 @@ The **Levels** tab in the splits panel shows when each player reached L70, L75 â
 
 The position is shown at **zone level**, which is more precise than "closest waypoint". The card also shows the last waypoint zone visited.
 
-**Localised clients:** zones are identified by internal IDs, so they work in any language. Level-ups have a language-agnostic fallback. Death detection currently matches the English text only.
+**Localised clients:** zones are identified by internal IDs, so they work in any language. Deaths, AFK and league mechanics are read from the **English and French** clients (a few French mechanic names are missing: add them to `mechanics.json` / `mechanics_poe2.json`). In other languages, level-ups still work, but deaths and AFK aren't seen.
 
 ## Building a single .exe for players without Python
 

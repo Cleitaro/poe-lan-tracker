@@ -19,7 +19,7 @@ A live dashboard for a **Path of Exile 1 or 2 LAN league start** (3–6 players 
 
 ```bash
 python -m pip install -r requirements.txt
-python -m unittest discover -s tests          # 80 tests, all must pass
+python -m unittest discover -s tests          # 85 tests, all must pass
 python demo.py                                # hub + 5 simulated players → http://localhost:8765
 python demo.py --poe2                         # same night in Path of Exile 2
 python hub.py                                 # real hub (port 8765, UDP beacon 8766)
@@ -57,5 +57,5 @@ Key conventions:
 ## Current state and next steps
 
 - Path of Exile 2 **1.0** data is in (export 1.0.1.2.2, Dec 29, 2026): six acts, no Interludes. After a game patch, run `tools/build_poe2_data.py`, then copy `zones_poe2.json` + `endgame_poe2.json` to every agent PC.
-- A real PoE 2 `Client.txt` was checked on Dec 3: formats match PoE 1 (English client).
-- Open items (see `CONTEXT.md` §9): real-game rehearsal on all PCs; French client death/AFK lines; remove `/classic`; per-player sounds; leveling guide phase 3 (steps within an act, Path of Building import, always-on-top window).
+- A real PoE 2 `Client.txt` was checked on Dec 3: formats match PoE 1 (English client). The French client's lines are supported too (`tests/test_french.py`).
+- Open items (see `CONTEXT.md` §9): real-game rehearsal on all PCs; replay a full real French log; remove `/classic`; per-player sounds; leveling guide phase 3 (steps within an act, Path of Building import, always-on-top window).

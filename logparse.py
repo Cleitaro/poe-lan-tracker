@@ -20,16 +20,18 @@ LINE_RE = re.compile(
     r"^(\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}) \d+ \S+ \[(\w+) Client \d+\] (.*)$"
 )
 GEN_RE = re.compile(r'^Generating level (\d+) area "([^"]+)" with seed (\d+)')
-ENTER_RE = re.compile(r"^: You have entered (.+?)\.?$")
-# English: ": Kolby (Witch) is now level 12". Generic fallback for localised clients:
+# Lines the game translates: English and French clients. The French wording is the game's own text;
+# "area entered" can start with display tags: ": <<set:M>><<set:S>>Vous êtes à présent dans : ...".
+ENTER_RE = re.compile(r"^: (?:<<[^<>]*>>)*(?:You have entered|Vous êtes à présent dans\s?:) (.+?)\.?$")
+# ": Kolby (Witch) is now level 12". Generic fallback for the other languages:
 # a system line with "Name (Class) ... <number>" at the end.
-LEVEL_RE = re.compile(r"^: (\S+) \(([^)]+)\) is now level (\d+)$")
+LEVEL_RE = re.compile(r"^: (\S+) \(([^)]+)\) (?:is now level|a atteint le niveau) (\d+)\.?$")
 LEVEL_FALLBACK_RE = re.compile(r"^: (\S+) \(([^)]+)\) \D*?(\d+)\s*\.?$")
-SLAIN_RE = re.compile(r"^: (\S+) has been slain\.$")
+SLAIN_RE = re.compile(r"^: (\S+) (?:has been slain|vient de mourir)\.$")
 INSTANCE_RE = re.compile(r"Connecting to instance server at (\S+)")
 # Written when the game starts: the time before it (since the previous line) the game was closed.
 SESSION_RE = re.compile(r"^(\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}) \*+ LOG FILE OPENING")
-AFK_RE = re.compile(r"^: AFK mode is now (ON|OFF)")
+AFK_RE = re.compile(r"^: (?:AFK mode is now|Le mode Absent \(AFK\) est) (ON|OFF|désormais activé|désactivé)")
 SPEAKER_RE = re.compile(r"^([^:#@$%&<>]{3,48}): \S")
 
 
@@ -264,7 +266,7 @@ class Tracker:
         self._tick(ts)
 
         if g := AFK_RE.match(msg):
-            st["clock"]["afk"] = g.group(1) == "ON"
+            st["clock"]["afk"] = g.group(1) in ("ON", "désormais activé")
             return []
 
         if g := INSTANCE_RE.search(msg):
