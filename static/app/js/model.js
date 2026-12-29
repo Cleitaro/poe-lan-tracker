@@ -90,13 +90,24 @@ export function conflictOf(p) {
   const others = Object.values(state.players).filter((q) => q.name !== p.name);
   if (st.character) {
     const same = others.filter((q) => q.state?.character === st.character);
-    if (same.length) return { kind: "same", character: st.character, with: same.map((q) => q.name) };
+    // Partied players see the same level-ups: two cards on one name is normal until the hub
+    // has decided (a few seconds). p.conflict = it can't, someone has to pick.
+    const stuck = p.conflict || same.some((q) => !q.online || (st.follow_mode === "manual" && q.state.follow_mode === "manual"));
+    if (same.length && stuck) return { kind: "same", character: st.character, with: same.map((q) => q.name) };
+    if (p.conflict) return { kind: "unsure", character: st.character, with: p.conflict.with };
   } else {
     const mine = (st.seen || []).map((c) => c.name);
     const q = others.find((o) => o.state?.follow_mode === "manual" && mine.includes(o.state.character));
     if (q) return { kind: "pinnedAway", character: q.state.character, by: q.name };
   }
   return null;
+}
+
+/** The warning on a card, in one line (HTML-escaped by the caller). */
+export function conflictText(c) {
+  if (c.kind === "same") return `Same character as ${joinNames(c.with)}’s card`;
+  if (c.kind === "unsure") return `Not sure it’s ${c.character}: same level-ups as ${joinNames(c.with)}’s PC`;
+  return `${c.by}’s card is pinned to ${c.character}, from this log`;
 }
 
 /** What "Automatic" would follow right now for this player (for the picker). */

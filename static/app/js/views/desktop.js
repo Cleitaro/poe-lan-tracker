@@ -7,7 +7,7 @@ import { esc, clockTime } from "../format.js";
 import { live, playerClock } from "../live.js";
 import { sigilSvg } from "../sigils.js";
 import {
-  phaseOf, placeOf, characterLine, inEndgame, runTime, gapText, splitText, conflictOf,
+  phaseOf, placeOf, characterLine, inEndgame, runTime, gapText, splitText, conflictOf, conflictText,
   timeSplit, joinNames, clockMode, actList, actShort, endAct, otherGame, gameShort,
 } from "../model.js";
 import { playerHref, guideHref, guideEditHref } from "../router.js";
@@ -91,9 +91,7 @@ function playerCard(p) {
   const st = p.state || {};
   const phase = phaseOf(p);
   const conflict = conflictOf(p);
-  const warn = !conflict ? "" : conflict.kind === "same"
-    ? `Same character as ${esc(joinNames(conflict.with))}’s card`
-    : `${esc(conflict.by)}’s card is pinned to ${esc(conflict.character)}, from this log`;
+  const warn = conflict ? esc(conflictText(conflict)) : "";
   return `
   <article class="card ${p.online ? "" : "is-offline"}" style="--c:${p.color}">
     <div class="card-top">
