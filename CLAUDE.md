@@ -30,7 +30,7 @@ python agent.py --game poe2                   # agent on a player PC (auto-detec
 python tools/build_poe2_data.py               # refresh PoE 2 zone/endgame data (needs internet)
 ```
 
-Pages: `/` desktop, `/tv`, `/race` `/endgame` `/events` (phone), `/player/<name>`, `/guide`, `/guide/<player>`, `/guide/edit`, `/classic` (old UI, to be removed).
+Pages: `/` desktop, `/tv`, `/race` `/endgame` `/events` (phone), `/player/<name>`, `/guide`, `/guide/<player>`, `/guide/edit`.
 
 ## Architecture (where things live)
 
@@ -58,4 +58,4 @@ Key conventions:
 
 - Path of Exile 2 **1.0** data is in (export 1.0.1.2.2, Dec 29, 2026): six acts, no Interludes. After a game patch, run `tools/build_poe2_data.py`, then copy `zones_poe2.json` + `endgame_poe2.json` to every agent PC.
 - A real PoE 2 `Client.txt` was checked on Dec 3: formats match PoE 1 (English client). The French client's lines are supported too (`tests/test_french.py`).
-- Open items (see `CONTEXT.md` §9): real-game rehearsal on all PCs; replay a full real French log; remove `/classic`; per-player sounds; leveling guide phase 3 (steps within an act, Path of Building import, always-on-top window).
+- Open items (see `CONTEXT.md` §9): real-game rehearsal on all PCs; replay a full real French log; per-player sounds; leveling guide phase 3 (steps within an act, Path of Building import, always-on-top window).

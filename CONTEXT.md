@@ -31,7 +31,7 @@ A live dashboard for a **Path of Exile 1 or Path of Exile 2 LAN party league sta
 - **Hub ↔ agent:**
   - The hub corrects clock skew from agents using the timestamp keys listed in `TS_KEYS` in hub.py.
   - The hub sends `{"type":"clock","cap":...}` to agents, on hello and on any settings change.
-- **Frontend:** vanilla ES modules, no build step (`static/app/`). The old UI is still at `/classic` (`static/classic.html`).
+- **Frontend:** vanilla ES modules, no build step (`static/app/`). The first UI (`/classic`) was removed on Dec 29, 2026 (issue #4), after the v2 UI was used for the Dec 11 LAN.
 
 ## 3. Files
 
@@ -61,7 +61,7 @@ A live dashboard for a **Path of Exile 1 or Path of Exile 2 LAN party league sta
 | `static/app/js/ui/dom.js` | `patch()`: diffs HTML per section and restores focus. |
 | `static/app/js/live.js` | `live()` and `playerClock()` timers, filled by `tickLive()`. |
 | `static/app/js/main.js` | Boot. No redraw while a pointer is held. Switches to the phone view at ≤700 px. |
-| `static/app/js/router.js` | Routes: `/`, `/race`, `/endgame`, `/events`, `/tv`, `/player/<name>`, `/classic`. |
+| `static/app/js/router.js` | Routes: `/`, `/race`, `/endgame`, `/events`, `/tv`, `/player/<name>`, `/guide`, `/guide/<name>`, `/guide/edit`. |
 | `static/app/js/model.js` | Derived data: `clockMode`, `personalClock`, … |
 | `static/app/js/views/desktop.js`, `player.js`, `phone.js`, `tv.js` | Views. |
 | `static/app/js/tv/scenes.js` | TV scenes: Race, Endgame and "The Night so far". |
@@ -217,7 +217,7 @@ Decisions taken (Dec 4, 2026, GitHub issue #7): one hub for LAN and remote playe
 1. **Real-game rehearsal** with actual Client.txt files on all PCs before the league start.
    - **Done (Dec 3): a real PoE 2 Client.txt** (94 MB, May–Dec 2026, 0.4–0.5.5, English client) was replayed: level-up, death, AFK and area lines match the PoE 1 formats; 9 new characters detected correctly (including a deleted-and-recreated name); the campaign ended on the first map each time. Fixes: `G_Endgame_Town` (the Ziggurat Refuge) is now an endgame town, `IncursionTemple` a league area ("Incursion"). Known: automatic detection can follow a lower-level friend when helping them in an early zone (the area-level fit rule, same as PoE 1); pinning the character avoids it. Include the TV sounds: check the volume on the real TV and that the browser voice exists on that PC.
 2. **French client:** replay a full real French log (deaths, AFK, how NPC lines are written).
-3. **Remove `/classic`** once the v2 UI is validated in a real session.
+3. Done: `/classic` removed (issue #4).
 4. **Per-player sounds** (deferred from the sounds feature).
 5. **Leveling guide phase 3:** steps within an act, PoB import, overlay window.
 6. **Online mode:** a real test with a friend outside the network (phone on 4G at least).

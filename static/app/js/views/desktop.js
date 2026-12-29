@@ -52,7 +52,6 @@ function header() {
             <small>Clock starts when the first player enters Act 1</small></button>
           <button type="button" role="menuitem" class="menu-item danger" data-action="race-reset">Reset race…
             <small>Clears the clock, splits and event history</small></button>
-          <a role="menuitem" class="menu-item" href="/classic">Classic view</a>
         </div>
       </details>
       <a class="btn" data-link href="${guideEditHref()}">${icon("book")} Guides</a>

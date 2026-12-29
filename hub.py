@@ -722,13 +722,9 @@ class Hub:
         return web.json_response(self.game.layout)
 
     async def index(self, _request: web.Request) -> web.FileResponse:
-        """New dashboard: one page; the browser picks the view from the address
+        """The dashboard: one page; the browser picks the view from the address
         (/ desktop or phone, /tv, /player/<name>)."""
         return web.FileResponse(BASE / "static" / "app" / "index.html")
-
-    async def classic(self, _request: web.Request) -> web.FileResponse:
-        """Previous dashboard, kept as a fallback until the new one is validated."""
-        return web.FileResponse(BASE / "static" / "classic.html")
 
     # ---------------------------------------------------------------- discovery
     def beacon_info(self) -> dict:
@@ -770,7 +766,6 @@ def make_app(hub: Hub) -> web.Application:
         web.get("/player/{name}", hub.index),
         web.get("/guide", hub.index),
         web.get("/guide/{name}", hub.index),
-        web.get("/classic", hub.classic),
         web.get("/ws/agent", hub.ws_agent),
         web.get("/ws/view", hub.ws_view),
         web.get("/api/state", hub.api_state),
