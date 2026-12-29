@@ -67,7 +67,7 @@ A live dashboard for a **Path of Exile 1 or Path of Exile 2 LAN party league sta
 | `static/app/js/tv/scenes.js` | TV scenes: Race, Endgame and "The Night so far". |
 | `static/app/js/ui/settings.js`, `picker.js` | Settings dialog and the character picker. |
 | `static/app/css/*` | `tokens.css` (design tokens), `base.css`, `desktop.css`, `tv.css`, `phone.css`, `dialogs.css`. |
-| `tests/test_step2.py`, `tests/test_clock.py`, `tests/test_sounds.py`, `tests/test_guides.py`, `tests/test_poe2.py`, `tests/test_online.py`, `tests/test_french.py`, `tests/test_tabs.py` | 86 unittest tests (`test_tabs.py` runs `test_tabs.mjs` with node, skipped without it). Run them with `python3 -m unittest discover -s tests`. All pass. |
+| `tests/test_step2.py`, `tests/test_clock.py`, `tests/test_sounds.py`, `tests/test_guides.py`, `tests/test_poe2.py`, `tests/test_online.py`, `tests/test_french.py`, `tests/test_tabs.py`, `tests/test_player_sounds.py` | 98 unittest tests (`test_tabs.py` runs `test_tabs.mjs` with node, skipped without it). Run them with `python3 -m unittest discover -s tests`. All pass. |
 
 ## 4. Log parsing (Client.txt)
 
@@ -201,7 +201,7 @@ Decisions taken (Dec 4, 2026, GitHub issue #7): one hub for LAN and remote playe
 - **Tunnel (phase 2, `tunnel.py`):** `hub.py --online` without `--public-url` runs `cloudflared tunnel --no-autoupdate --url http://localhost:<port>` when `find_cloudflared()` finds it (PATH, Program Files (x86)/Program Files/LOCALAPPDATA `cloudflared\cloudflared.exe`, or next to hub.py), reads the `https://….trycloudflare.com` address from its stderr (45 s timeout), keeps draining stderr, and starts a new tunnel 5 s after it stops (new address: the hub prints a "NEW Join link"). `start_hub_online.bat`. Without cloudflared the hub says to run `winget install Cloudflare.cloudflared` or give `--public-url`.
 - **Checked Dec 4 through a real quick tunnel:** WebSockets work (105 live messages in 10 s to a viewer), an agent connects over `wss` with the header, a phone browser gets the Secure cookie and the live dashboard, and killing cloudflared brings a new tunnel. Cloudflare documents quick tunnels as "testing" with no uptime guarantee and a 200 in-flight request limit (far above a LAN night).
 
-## 7f. Sounds on other screens (latest feature)
+## 7f. Sounds on other screens
 
 Decisions taken (Dec 29, 2026, GitHub issue #8): a speaker button in the page headers opens a small panel (switch + volume), not the settings window, because it is per screen; on every page (dashboard, player, guide, guide editor, phone); LAN and online mode, **off by default**; everyone's events, like the TV ("only me" is left for per-player sounds, issue #5); takeover sounds play **right away**, without a banner; phones included while the page is open.
 
@@ -210,6 +210,16 @@ Decisions taken (Dec 29, 2026, GitHub issue #8): a speaker button in the page he
 - **One tab per browser (`tabs.js`, tested with node):** tabs talk over a `BroadcastChannel` (Web Locks needs HTTPS, the LAN is plain http). TV first, then the tab opened first, among those able to play (on, clicked once, connected, not quiet). No heartbeat timers, since browsers slow them down in hidden tabs: each tab says "I got it" on every sound. A tab that crashed without a goodbye costs one missed sound, then the next one takes over.
 - **iPhone:** a page may only play an audio element started by a tap, so `audio.js` reuses one element, started with silence on the first click. Its volume can't be changed by a page. **Not tried on a real iPhone yet.**
 - **UI:** `<sound-control>` (`ui/sound-control.js`) is a custom element so that it survives the header redraws. Its CSS prefix is `ss-` (`snd-` is the settings' sound list).
+
+## 7g. Per-player sounds (latest feature)
+
+Decisions taken (Dec 29, 2026, GitHub issue #5): edited on the player's page, saved apart from the settings (the settings window saves everything at once, so two people would overwrite each other); every event about one player (not `act_together` and `race_start`, `sounds.SHARED`); the player's own sound wins over everyone's more specific one; cooldown per player for own sounds; kept under the player's name for both games; "Whose events" (everyone or one player) in the speaker panel.
+
+- **Storage:** `Hub.player_sounds = {name: {key: {sound, vol, tts}}}`, only the events the player set, in the state file next to `settings` (not in the player records, which a race reset removes when offline). `sounds.clean_own()` checks it; a choice whose sound is no longer in the library is dropped (everyone's again).
+- **Which sound (`sounds.pick(..., own)`):** the most specific key the player set decides. With a sound (or voice), it plays. With "no sound", only everyone's more specific keys are tried, then nothing. A merged event (several players) uses everyone's sounds.
+- **Messages:** `POST /api/players/<name>/sounds` replaces one player's choices, broadcast as `{"type":"player_sounds","player","events"}`. A sound's `cool` is what its cooldown counts (`death:Mira` for an own sound, else the key). `players` is empty for the race start.
+- **"Whose events":** `who` in `poe-screen-audio` (this browser only, never the TV), checked in `screen-sound.js`.
+- **UI:** `ui/player-sounds.js` (the window), `ui/sound-parts.js` (shared with the settings' Sounds tab). `patchDialog()` (dom.js) keeps a dialog's scroll position when it is redrawn.
 
 ## 8. Setup history and lessons
 
@@ -228,7 +238,7 @@ Decisions taken (Dec 29, 2026, GitHub issue #8): a speaker button in the page he
    - **Done (Dec 3): a real PoE 2 Client.txt** (94 MB, May–Dec 2026, 0.4–0.5.5, English client) was replayed: level-up, death, AFK and area lines match the PoE 1 formats; 9 new characters detected correctly (including a deleted-and-recreated name); the campaign ended on the first map each time. Fixes: `G_Endgame_Town` (the Ziggurat Refuge) is now an endgame town, `IncursionTemple` a league area ("Incursion"). Known: automatic detection can follow a lower-level friend when helping them in an early zone (the area-level fit rule, same as PoE 1); pinning the character avoids it. Include the TV sounds: check the volume on the real TV and that the browser voice exists on that PC.
 2. **French client:** replay a full real French log (deaths, AFK, how NPC lines are written).
 3. Done: `/classic` removed (issue #4).
-4. **Per-player sounds** (deferred from the sounds feature).
+4. Done: per-player sounds (issue #5, §7g).
 5. **Leveling guide phase 3:** steps within an act, PoB import, overlay window.
 6. **Online mode:** a real test with a friend outside the network (phone on 4G at least). Try the sounds on a real iPhone and Android phone too (§7f).
 7. Anything new: features, tweaks, bugs found during rehearsal.

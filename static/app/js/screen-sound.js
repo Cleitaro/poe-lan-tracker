@@ -5,7 +5,7 @@
 // A sound that comes with a TV takeover plays right away here: nothing on this screen waits
 // for the takeover.
 
-import { state, subscribe, onSound, onMoment } from "./store.js";
+import { state, playerList, subscribe, onSound, onMoment } from "./store.js";
 import { play, unlocked, audioPrefs, onAudioChange, useAudio } from "./audio.js";
 import { SoundTabs } from "./tabs.js";
 
@@ -22,10 +22,10 @@ const listeners = new Set();
 /** Called when anything the sound button shows may have changed. */
 export const onScreenSound = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 
-/** What the button shows: {on, volume, quiet, locked, elsewhere: null | "tv" | "tab"}. */
+/** What the button shows: {on, volume, who ("" = everyone's events), players, quiet, locked, elsewhere: null | "tv" | "tab"}. */
 export function screenSound() {
   const p = audioPrefs(), other = tabs.leader();
-  return { on: !p.muted, volume: p.volume, quiet: isQuiet(), locked: !unlocked(),
+  return { on: !p.muted, volume: p.volume, who: p.who || "", players: playerList().map((x) => x.name), quiet: isQuiet(), locked: !unlocked(),
     elsewhere: other ? (other.tv ? "tv" : "tab") : null };
 }
 
@@ -40,10 +40,17 @@ export function setSoundView(view) {
   refresh();
 }
 
+/** "Whose events": everyone's, or only one player's. An event about nobody in particular
+ *  (the race start) always counts. */
+function wanted(snd) {
+  const who = audioPrefs().who;
+  return !who || !snd.players?.length || snd.players.includes(who);
+}
+
 const heard = new Set();   // takeovers whose sound was handled (an update repeats the sound)
 function arrived(snd) {
   const mine = tabs.claim();
-  if (mine && !isTv()) play(snd);
+  if (mine && !isTv() && wanted(snd)) play(snd);
 }
 onSound(arrived);
 onMoment((m) => {

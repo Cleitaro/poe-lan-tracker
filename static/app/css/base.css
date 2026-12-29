@@ -72,6 +72,11 @@ sound-control { position: relative; display: inline-flex; flex: none; }
 .ss-row input[type="checkbox"] { width: 18px; height: 18px; margin: 0; }
 .ss-row input[type="range"] { flex: 1; min-width: 0; }
 .ss-row input[type="range"]:disabled { opacity: 0.4; }
+.ss-row select {
+  flex: 1; min-width: 0; height: 38px; padding: 0 10px; background: var(--bg); color: var(--text);
+  border: 1px solid var(--line-input); border-radius: var(--radius); font: 500 14px/1 var(--font-ui);
+}
+.ss-row select:disabled { opacity: 0.4; }
 .ss-pct { width: 40px; text-align: right; color: var(--muted); }
 .ss-note { margin: 4px 0 0; }
 /* narrow screens: the panel is as wide as the header it hangs from */

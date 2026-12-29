@@ -78,7 +78,7 @@ function apply() {
 const clampVol = (v) => Math.max(0, Math.min(1, v * prefs.volume));
 
 let current = null;            // {key, prio, el, startedAt, timer}
-const lastByKey = new Map();   // key -> ms
+const lastByKey = new Map();   // cooldown key -> ms
 
 export function stop() {
   if (!current) return;
@@ -98,21 +98,22 @@ function speak(text, vol) {
 }
 
 /**
- * Play a sound from the hub: {key, prio, src, vol, say?, cooldown, max_sec}.
+ * Play a sound from the hub: {key, prio, src, vol, say?, cooldown, cool?, max_sec}.
+ * cool: what the cooldown counts, when it isn't the event (a player's own sound).
  * opts.force: a preview (ignores mute, cooldown and priority). Returns true if it played.
  */
 export function play(snd, opts = {}) {
   if (!snd || (!snd.src && !snd.say)) return false;
-  const t = performance.now();
+  const t = performance.now(), cool = snd.cool || snd.key;
   if (!opts.force) {
     if (prefs.muted || !unlocked()) return false;
-    const last = lastByKey.get(snd.key);
+    const last = lastByKey.get(cool);
     if (last != null && t - last < (snd.cooldown ?? 3) * 1000) return false;
     const busy = current && (current.el ? !current.el.paused && !current.el.ended : t - current.startedAt < 3000);
     if (busy && (snd.prio ?? 0) <= current.prio && t - current.startedAt < DROP_WINDOW_MS) return false;
   }
   stop();
-  lastByKey.set(snd.key, t);
+  lastByKey.set(cool, t);
   const vol = opts.force ? (snd.vol ?? 0.8) : clampVol(snd.vol ?? 0.8);
   const entry = { key: snd.key, prio: snd.prio ?? 0, el: null, startedAt: t, timer: null, vol: snd.vol ?? 0.8 };
   current = entry;

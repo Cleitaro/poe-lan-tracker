@@ -28,6 +28,15 @@ export function patch(el, html) {
   return true;
 }
 
+/** patch() for a dialog redrawn as a whole: its scrolled part (.dlg-body) stays where it was. */
+export function patchDialog(dlg, html) {
+  const top = dlg.querySelector(".dlg-body")?.scrollTop || 0;
+  if (!patch(dlg, html)) return false;
+  const body = dlg.querySelector(".dlg-body");
+  if (body) body.scrollTop = top;
+  return true;
+}
+
 /** Make sure `root` contains one element per name (in order) and return them by name. */
 export function slots(root, names, tag = "div") {
   const out = {};

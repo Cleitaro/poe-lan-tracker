@@ -18,6 +18,7 @@ export const state = {
   game: { id: "poe1", name: "Path of Exile", acts: 10, end: 11, labels: {}, shorts: {} },
   games: [],          // games the hub knows: [{id, name}]
   library: null,      // sounds: {builtin, files, events (catalogue), total, skipped, limits}
+  playerSounds: {},   // player name -> their own sounds: {event key: {sound, vol, tts}}
   guides: { builds: [], active: {}, total: 0, limits: {} },   // leveling guides: builds, and who follows which
 };
 
@@ -73,6 +74,7 @@ function handle(msg) {
       state.events = msg.events || [];
       state.race = msg.race || {};
       state.settings = msg.settings || null;
+      state.playerSounds = msg.player_sounds || {};
       state.summary = msg.summary || {};
       state.hubUrl = (msg.hub_url || "").replace(/^https?:\/\//, "");
       if (msg.library) state.library = msg.library;
@@ -86,6 +88,9 @@ function handle(msg) {
       break;
     case "library":
       state.library = msg.library;
+      break;
+    case "player_sounds":
+      state.playerSounds = { ...state.playerSounds, [msg.player]: msg.events };
       break;
     case "sound":
       for (const fn of soundListeners) {
@@ -202,6 +207,8 @@ export const actions = {
     state.library = await res.json();
   },
   rescanSounds: async () => { state.library = await post("/api/sounds/rescan", {}); },
+  /** One player's own sounds, replacing their previous ones (events left out = like everyone). */
+  savePlayerSounds: (player, events) => post(`/api/players/${encodeURIComponent(player)}/sounds`, { events }),
   /** Leveling guides: saved on the hub right away. Each returns the hub's answer. */
   createGuide: async (owner, name = "", copyFrom = null, game = null) =>
     guidesReply(await post("/api/guides", { owner, name, copy_from: copyFrom, game: game || state.game.id })),
