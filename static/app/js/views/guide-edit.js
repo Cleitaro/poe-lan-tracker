@@ -353,6 +353,7 @@ export function render(r, route) {
         <a data-link href="/" class="btn btn-ghost">${icon("arrow-left", 16)} Dashboard</a>
         <div><h1 class="display ge-title">Leveling guides</h1>
           <span class="muted small">Pictures for each act. The viewer (<a data-link href="/guide">/guide</a>) follows the act the character has reached.</span></div>
+        <div class="grow"></div><sound-control></sound-control>
       </header>
       <div class="ge-body"><aside class="ge-side" data-slot="side"></aside><section class="ge-main" data-slot="main"></section></div>
     </div>`;

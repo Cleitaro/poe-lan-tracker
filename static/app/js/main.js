@@ -4,6 +4,8 @@
 import { connect, subscribe } from "./store.js";
 import { currentRoute, onRouteChange } from "./router.js";
 import { tickLive } from "./live.js";
+import { setSoundView } from "./screen-sound.js";
+import "./ui/sound-control.js";
 import * as desktop from "./views/desktop.js";
 import * as tv from "./views/tv.js";
 import * as player from "./views/player.js";
@@ -25,6 +27,7 @@ function draw() {
     (document.body.classList.contains("offline") ? " offline" : "");
   document.title = view === "player" ? `${route.name} · Exile LAN`
     : view === "guide" && route.name ? `${route.name} · Leveling guide` : TITLES[view];
+  setSoundView(view);
   VIEWS[view].render(root, route);
   tickLive(document);
 }

@@ -19,7 +19,7 @@ A live dashboard for a **Path of Exile 1 or 2 LAN league start** (3–6 players 
 
 ```bash
 python -m pip install -r requirements.txt
-python -m unittest discover -s tests          # 85 tests, all must pass
+python -m unittest discover -s tests          # 86 tests, all must pass (one needs node)
 python demo.py                                # hub + 5 simulated players → http://localhost:8765
 python demo.py --poe2                         # same night in Path of Exile 2
 python hub.py                                 # real hub (port 8765, UDP beacon 8766)
@@ -43,7 +43,7 @@ Pages: `/` desktop, `/tv`, `/race` `/endgame` `/events` (phone), `/player/<name>
 | Online mode | `access.py` (room key, join links, key-check middleware), `tunnel.py` (Cloudflare quick tunnel via `cloudflared`, host only), `start_hub_online.bat`; LAN mode = no key, unchanged |
 | Race | `race.py` (splits = when each act was **finished**, gaps, lanes, records), `moments.py` (firsts, fastest, party merges, TV takeovers) |
 | Settings | `settings.py` (defaults + validation; `game`, `tv`, `takeover`, `clock`, `sounds`) |
-| Sounds | `sounds.py` (event catalogue, which event plays which sound, library in `sounds/`), `static/sounds/` built-ins (`tools/build_sounds.py`) |
+| Sounds | `sounds.py` (event catalogue, which event plays which sound, library in `sounds/`), `static/sounds/` built-ins (`tools/build_sounds.py`); on screens other than the TV: `static/app/js/screen-sound.js`, `tabs.js` (one tab per browser plays), `ui/sound-control.js` |
 | Leveling guide | `guides.py` (builds per player with a `game`, pictures in `guides/`, export/import .zip) |
 | Front end | `static/app/js/` — `store.js` (state, actions), `model.js` (derived data: `actList()`, `actShort()`, `endAct()`, `otherGame()`…), `router.js`, `views/` (desktop, player, phone, tv, guide, guide-edit), `tv/scenes.js`, `ui/` (dom `patch()`, settings dialog, icons), `audio.js`; CSS in `static/app/css/` (design tokens in `tokens.css`) |
 | Simulation | `simulator.py` (fake `Client.txt`, `--game`), `demo.py` |

@@ -248,8 +248,8 @@ function soundsBody() {
   const lim = L.limits || {};
   return `
     <section aria-labelledby="s-snd" class="set-section">
-      <h3 id="s-snd" class="set-title">Sounds on the TV</h3>
-      <p class="muted small">Sounds play on the TV view only. A sound that comes with a takeover plays when the takeover appears. Click the TV once after opening it: browsers keep a page silent until then.</p>
+      <h3 id="s-snd" class="set-title">Sounds</h3>
+      <p class="muted small">Sounds play on the TV view, and on any other screen where someone turned them on (the speaker button at the top of the page). On the TV, a sound that comes with a takeover plays when the takeover appears. Click the page once after opening it: browsers keep it silent until then.</p>
       <label class="check-row">
         <input type="checkbox" data-bind="snd.quiet" ${S.quiet ? "checked" : ""} data-key="snd:quiet">
         <span><b>Quiet mode</b><br><span class="muted small">No sound at all, on every screen (e.g. someone is on a call).</span></span>

@@ -70,6 +70,7 @@ function chooser() {
   }).join("");
   return `
   <div class="g-choose">
+    <sound-control></sound-control>
     <h1 class="display">Leveling guide</h1>
     <p class="muted">Whose guide should this screen follow? This browser remembers it.</p>
     ${rows ? `<ul class="g-choices">${rows}</ul>` : `<p class="muted">No players yet. Start an agent, or <a data-link href="${guideEditHref()}">make a guide</a> first.</p>`}
@@ -102,6 +103,7 @@ function head(p, build, cur, shown) {
     <div class="g-links">
       <a class="btn btn-ghost" data-link href="${guideEditHref(ui.name)}">${icon("edit", 16)} Edit</a>
       <a class="btn btn-ghost" data-link href="/guide" data-action="change">Change player</a>
+      <sound-control></sound-control>
     </div>
   </header>`;
 }
