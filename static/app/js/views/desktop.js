@@ -56,6 +56,7 @@ function header() {
       </details>
       <a class="btn" data-link href="${guideEditHref()}">${icon("book")} Guides</a>
       <a class="btn btn-primary" href="/tv" target="_blank" rel="noopener">${icon("tv")} Open TV view</a>
+      <sound-control></sound-control>
       <button type="button" class="btn btn-icon" data-action="settings" data-key="settings" aria-label="TV and race settings">${icon("gear", 20)}</button>
     </div>
   </header>`;

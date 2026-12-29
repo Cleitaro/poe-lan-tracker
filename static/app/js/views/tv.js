@@ -4,7 +4,7 @@
 // moment from the hub pauses the rotation, fills the screen for its duration, then the
 // rotation resumes where it left off. Moments arriving together are queued.
 //
-// Sounds: the TV is the only screen that plays them. A sound that came with a takeover
+// Sounds: always played here (other screens can, see screen-sound.js). A sound that came with a takeover
 // plays when that takeover appears; any other sound plays as soon as it arrives.
 
 import { state, onSound } from "../store.js";

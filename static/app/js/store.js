@@ -28,9 +28,12 @@ export const guideFor = (player) =>
   state.guides.builds.find((b) => b.id === state.guides.active?.[player]) || buildsOf(player)[0] || null;
 export const buildById = (id) => state.guides.builds.find((b) => b.id === id) || null;
 
-// Sounds to play now (not tied to a takeover). Only the TV listens.
+// Sounds to play now (not tied to a takeover).
 const soundListeners = new Set();
 export const onSound = (fn) => { soundListeners.add(fn); return () => soundListeners.delete(fn); };
+// Takeovers as they arrive, updates included (screens other than the TV only want their sound).
+const momentListeners = new Set();
+export const onMoment = (fn) => { momentListeners.add(fn); return () => momentListeners.delete(fn); };
 
 /** Current time on the hub's clock (epoch seconds). */
 export const now = () => Date.now() / 1000 + state.offset;
@@ -113,6 +116,9 @@ function handle(msg) {
       if (i >= 0) state.moments[i] = { ...state.moments[i], ...msg.moment };
       else state.moments.push({ ...msg.moment, receivedAt: Date.now() });
       if (state.moments.length > 20) state.moments.splice(0, state.moments.length - 20);
+      for (const fn of momentListeners) {
+        try { fn(msg.moment); } catch (e) { console.error(e); }
+      }
       break;
     }
     case "race":

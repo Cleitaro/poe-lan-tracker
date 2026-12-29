@@ -71,6 +71,7 @@ function body(p) {
     <a class="p-guide" data-link href="${guideHref(p.name)}">${icon("book", 18)} Leveling guide</a>
     ${buildsOf(p.name).length > 1 ? buildSwitch(p.name) : ""}
     <span class="p-race">${state.race.effective_start ? live(state.race.effective_start) : ""}</span>
+    <sound-control></sound-control>
   </header>
   <section class="p-head">
     ${sigilSvg(p, 40)}

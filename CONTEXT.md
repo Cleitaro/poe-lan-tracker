@@ -67,7 +67,7 @@ A live dashboard for a **Path of Exile 1 or Path of Exile 2 LAN party league sta
 | `static/app/js/tv/scenes.js` | TV scenes: Race, Endgame and "The Night so far". |
 | `static/app/js/ui/settings.js`, `picker.js` | Settings dialog and the character picker. |
 | `static/app/css/*` | `tokens.css` (design tokens), `base.css`, `desktop.css`, `tv.css`, `phone.css`, `dialogs.css`. |
-| `tests/test_step2.py`, `tests/test_clock.py`, `tests/test_sounds.py`, `tests/test_guides.py`, `tests/test_poe2.py`, `tests/test_online.py`, `tests/test_french.py` | 85 unittest tests. Run them with `python3 -m unittest discover -s tests`. All pass. |
+| `tests/test_step2.py`, `tests/test_clock.py`, `tests/test_sounds.py`, `tests/test_guides.py`, `tests/test_poe2.py`, `tests/test_online.py`, `tests/test_french.py`, `tests/test_tabs.py` | 86 unittest tests (`test_tabs.py` runs `test_tabs.mjs` with node, skipped without it). Run them with `python3 -m unittest discover -s tests`. All pass. |
 
 ## 4. Log parsing (Client.txt)
 
@@ -157,7 +157,7 @@ The UI was done in 5 steps: foundations, hub, desktop, TV, phone. It was tested 
 
 ## 7b. TV sounds (latest feature)
 
-Decisions taken: events E1–E15 with their defaults (no overtake / death streak / AFK events); per-player overrides later; **TV only** plays sounds; limits 2 MB, 10 s, 50 files, 30 MB; `sounds/` folder next to `hub.py` with upload and "Rescan folder"; sounds sync with takeovers; built-in starter pack; voice (TTS) option; global quiet mode.
+Decisions taken: events E1–E15 with their defaults (no overtake / death streak / AFK events); per-player overrides later; **TV only** plays sounds (since issue #8, other screens can too: §7f); limits 2 MB, 10 s, 50 files, 30 MB; `sounds/` folder next to `hub.py` with upload and "Rescan folder"; sounds sync with takeovers; built-in starter pack; voice (TTS) option; global quiet mode.
 
 - **The hub decides.** After `RaceRules.process()`, `hub.play()` picks the sound with `sounds.candidates()` + `sounds.pick()`. Only fresh events (`MAX_MOMENT_AGE`). If the event created a new takeover, the sound goes in `moment["sound"]` and the TV plays it when the takeover appears; otherwise a `{"type":"sound"}` message is broadcast. Never in the full payload, so nothing replays.
 - **Fallback:** the most specific event key that has a sound (or voice) plays; e.g. `death_boss` → `death`.
@@ -191,7 +191,7 @@ Decisions taken: keep both games, picked per race in the settings (`settings.gam
 
 ## 7e. Online mode (latest feature)
 
-Decisions taken (Dec 4, 2026, GitHub issue #7): one hub for LAN and remote players together; "LAN mode" (default, unchanged, no key) and "Online mode"; provider-agnostic (Tailscale, a tunnel or port forwarding), with a built-in Cloudflare quick tunnel in phase 2 (`hub.py --online` starts `cloudflared` if installed, plus `start_hub_online.bat`); one room key for everything (a read-only spectator link maybe later); no "remote" badge; sounds on remote screens = issue #8.
+Decisions taken (Dec 4, 2026, GitHub issue #7): one hub for LAN and remote players together; "LAN mode" (default, unchanged, no key) and "Online mode"; provider-agnostic (Tailscale, a tunnel or port forwarding), with a built-in Cloudflare quick tunnel in phase 2 (`hub.py --online` starts `cloudflared` if installed, plus `start_hub_online.bat`); one room key for everything (a read-only spectator link maybe later); no "remote" badge; sounds on remote screens = issue #8 (done, §7f).
 
 - **Key:** 12 characters (no 0/o/1/l/i), saved as `key` in the hub state file so a restart keeps the join link; `--new-key` replaces it. `Hub.key` is None in LAN mode; `Hub.go_online(public_url, new_key)`.
 - **Check (`access.middleware`):** everything but `/static/` needs the key: query `?key=`, header `X-Room-Key` (agents) or cookie `poe_key` (browsers: HttpOnly, SameSite=Lax, Secure behind HTTPS via `X-Forwarded-Proto`). A page opened with `?key=` sets the cookie and redirects to the same address without the key. Data routes answer 401; pages show the Room key page. The dashboard reloads to that page when its WebSocket closes and `/api/zones` answers 401 (key changed).
@@ -200,6 +200,16 @@ Decisions taken (Dec 4, 2026, GitHub issue #7): one hub for LAN and remote playe
 - **Demo:** `demo.py --online`.
 - **Tunnel (phase 2, `tunnel.py`):** `hub.py --online` without `--public-url` runs `cloudflared tunnel --no-autoupdate --url http://localhost:<port>` when `find_cloudflared()` finds it (PATH, Program Files (x86)/Program Files/LOCALAPPDATA `cloudflared\cloudflared.exe`, or next to hub.py), reads the `https://….trycloudflare.com` address from its stderr (45 s timeout), keeps draining stderr, and starts a new tunnel 5 s after it stops (new address: the hub prints a "NEW Join link"). `start_hub_online.bat`. Without cloudflared the hub says to run `winget install Cloudflare.cloudflared` or give `--public-url`.
 - **Checked Dec 4 through a real quick tunnel:** WebSockets work (105 live messages in 10 s to a viewer), an agent connects over `wss` with the header, a phone browser gets the Secure cookie and the live dashboard, and killing cloudflared brings a new tunnel. Cloudflare documents quick tunnels as "testing" with no uptime guarantee and a 200 in-flight request limit (far above a LAN night).
+
+## 7f. Sounds on other screens (latest feature)
+
+Decisions taken (Dec 29, 2026, GitHub issue #8): a speaker button in the page headers opens a small panel (switch + volume), not the settings window, because it is per screen; on every page (dashboard, player, guide, guide editor, phone); LAN and online mode, **off by default**; everyone's events, like the TV ("only me" is left for per-player sounds, issue #5); takeover sounds play **right away**, without a banner; phones included while the page is open.
+
+- **Hub and TV rules unchanged.** The hub already sends every sound to every view. `screen-sound.js` listens to `onSound` and `onMoment` (store.js) and plays when the view isn't the TV. An updated takeover is sent again with its sound: it plays once per takeover id + sound `ts`.
+- **Preferences:** `audio.js` has two sets in localStorage: `poe-tv-audio` (on by default) and `poe-screen-audio` (off by default). `useAudio(view)` picks one.
+- **One tab per browser (`tabs.js`, tested with node):** tabs talk over a `BroadcastChannel` (Web Locks needs HTTPS, the LAN is plain http). TV first, then the tab opened first, among those able to play (on, clicked once, connected, not quiet). No heartbeat timers, since browsers slow them down in hidden tabs: each tab says "I got it" on every sound. A tab that crashed without a goodbye costs one missed sound, then the next one takes over.
+- **iPhone:** a page may only play an audio element started by a tap, so `audio.js` reuses one element, started with silence on the first click. Its volume can't be changed by a page. **Not tried on a real iPhone yet.**
+- **UI:** `<sound-control>` (`ui/sound-control.js`) is a custom element so that it survives the header redraws. Its CSS prefix is `ss-` (`snd-` is the settings' sound list).
 
 ## 8. Setup history and lessons
 
@@ -220,7 +230,7 @@ Decisions taken (Dec 4, 2026, GitHub issue #7): one hub for LAN and remote playe
 3. Done: `/classic` removed (issue #4).
 4. **Per-player sounds** (deferred from the sounds feature).
 5. **Leveling guide phase 3:** steps within an act, PoB import, overlay window.
-6. **Online mode:** a real test with a friend outside the network (phone on 4G at least).
+6. **Online mode:** a real test with a friend outside the network (phone on 4G at least). Try the sounds on a real iPhone and Android phone too (§7f).
 7. Anything new: features, tweaks, bugs found during rehearsal.
 
 ## 10. How the user and Claude have worked

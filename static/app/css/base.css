@@ -50,3 +50,35 @@ body.offline .conn-banner { display: block; }
   content: "paused"; margin-left: 0.5em; padding: 0.1em 0.45em; border-radius: 4px; vertical-align: 0.1em;
   border: 1px solid var(--line-input); font-size: 0.7em; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
 }
+
+/* "Play sounds on this screen": speaker button in the page headers, with its panel */
+sound-control { position: relative; display: inline-flex; flex: none; }
+.ss-icon { display: inline-flex; }
+.ss-btn { color: var(--muted); }
+.ss-btn.is-on { color: var(--gold); }
+.ss-text { display: none; }
+.ss-btn.is-locked { width: auto; padding: 0 14px; border-color: var(--gold); color: var(--gold-bright); }
+.ss-btn.is-locked .ss-text { display: inline; }
+.is-narrow .ss-btn.is-locked { width: 40px; padding: 0; }
+.is-narrow .ss-btn.is-locked .ss-text { display: none; }
+.ss-pop {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: 300px; text-align: left;
+  background: var(--surface); border: 1px solid var(--line-input); border-radius: var(--radius-m);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55); padding: 8px 14px 12px;
+}
+.ss-pop[hidden] { display: none; }
+.ss-row { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 500 14px/1.2 var(--font-ui); cursor: pointer; }
+.ss-row input { accent-color: var(--gold); }
+.ss-row input[type="checkbox"] { width: 18px; height: 18px; margin: 0; }
+.ss-row input[type="range"] { flex: 1; min-width: 0; }
+.ss-row input[type="range"]:disabled { opacity: 0.4; }
+.ss-pct { width: 40px; text-align: right; color: var(--muted); }
+.ss-note { margin: 4px 0 0; }
+/* narrow screens: the panel is as wide as the header it hangs from */
+.is-narrow sound-control { position: static; }
+.is-narrow .ss-pop { left: 16px; right: 16px; width: auto; top: calc(100% + 4px); }
+.is-narrow .p-top, .is-narrow .g-head, .is-narrow .ge-head, .is-narrow .g-choose { position: relative; }
+.is-narrow :is(.p-top, .g-head, .ge-head) .ss-pop { left: 0; right: 0; }
+.g-choose > sound-control { align-self: flex-end; }
+.is-narrow .p-guide { margin-right: 0; white-space: nowrap; }
+.is-narrow .p-race { font-size: 15px; }

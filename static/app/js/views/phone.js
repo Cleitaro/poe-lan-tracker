@@ -36,6 +36,7 @@ function header(tab) {
   return `
   <header class="m-header">
     <div class="m-titles"><span class="m-brand">EXILE LAN</span><h1 class="m-title">${TITLES[tab]}</h1></div>
+    <sound-control></sound-control>
     <div class="m-clock">
       ${tab === "players"
         ? `<span class="m-small"><span class="dot ${state.connected ? "on" : ""}"></span>${online} online</span>`
