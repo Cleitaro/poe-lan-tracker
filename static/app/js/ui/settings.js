@@ -142,7 +142,7 @@ function tvBody(scenes) {
         <label class="radio-row ${draft.game === g.id ? "is-checked" : ""}">
           <input type="radio" name="race-game" value="${esc(g.id)}" data-bind="game" ${draft.game === g.id ? "checked" : ""} data-key="game:${esc(g.id)}">
           <span><b>${esc(g.name)}</b><br><span class="muted small">${g.id === "poe2"
-            ? `${g.acts} acts${g.labels?.[5] === "Interludes" ? " (Acts 1–4 and the Interludes until 1.0)" : ""}. Agents reading a Path of Exile log are shown but not raced.`
+            ? `${g.acts} acts. Agents reading a Path of Exile log are shown but not raced.`
             : "10 acts. Agents reading a Path of Exile 2 log are shown but not raced."}</span></span>
         </label>`).join("")}
         ${draft.game !== (state.settings?.game || "poe1") ? `<p class="notice-inline small">${icon("warn", 16, "var(--boss)")} Changing the game changes the acts and zones on every screen. Start a new race after saving (Race ▾ → Reset).</p>` : ""}

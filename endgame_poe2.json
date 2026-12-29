@@ -355,12 +355,44 @@
   "name": "Labyrinth Hideout",
   "kind": "hideout"
  },
+ "HideoutEstate": {
+  "name": "Estate Hideout",
+  "kind": "hideout"
+ },
+ "HideoutGardens": {
+  "name": "Gardens Hideout",
+  "kind": "hideout"
+ },
+ "HideoutRooftop": {
+  "name": "Rooftop Hideout",
+  "kind": "hideout"
+ },
+ "HideoutJungle": {
+  "name": "Jungle Hideout",
+  "kind": "hideout"
+ },
  "HideoutDivine": {
   "name": "Apex of Divinity Hideout",
   "kind": "hideout"
  },
+ "HideoutOrianasDream": {
+  "name": "The Fractured Church Hideout",
+  "kind": "hideout"
+ },
  "HideoutExilecon2026": {
   "name": "Exilecon 2026 Hideout",
+  "kind": "hideout"
+ },
+ "HideoutMembrane": {
+  "name": "Edge of Corruption Hideout",
+  "kind": "hideout"
+ },
+ "HideoutSnake": {
+  "name": "Colossal Viper's Den Hideout",
+  "kind": "hideout"
+ },
+ "HideoutBird": {
+  "name": "Colossal Bird's Nest Hideout",
   "kind": "hideout"
  },
  "MapHideoutFarmlands_Claimable": {
@@ -391,6 +423,22 @@
   "name": "Canal Hideout",
   "kind": "hideout"
  },
+ "MapHideoutEstate_Claimable": {
+  "name": "Estate Hideout",
+  "kind": "hideout"
+ },
+ "MapHideoutGardens_Claimable": {
+  "name": "Gardens Hideout",
+  "kind": "hideout"
+ },
+ "MapHideoutRooftop_Claimable": {
+  "name": "Rooftop Hideout",
+  "kind": "hideout"
+ },
+ "MapHideoutJungle_Claimable": {
+  "name": "Jungle Hideout",
+  "kind": "hideout"
+ },
  "Design": {
   "name": "Gone Fishing",
   "kind": "other"
@@ -414,6 +462,21 @@
  "G_login": {
   "name": "Login Scene",
   "kind": "town"
+ },
+ "Conquerors_TownMapEzomyte": {
+  "name": "Ezomyte Town",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_TownMapMaraketh": {
+  "name": "Maraketh Town",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_TownMapKarui": {
+  "name": "Karui Town",
+  "kind": "league",
+  "label": "Conquerors"
  },
  "Sanctum_1": {
   "name": "Trial of the Sekhemas",
@@ -525,6 +588,10 @@
  },
  "MapBloomingField": {
   "name": "Blooming Field",
+  "kind": "map"
+ },
+ "MapKingdomsEdge": {
+  "name": "Deserted",
   "kind": "map"
  },
  "MapCrimsonShores": {
@@ -787,6 +854,10 @@
   "name": "Pit",
   "kind": "map"
  },
+ "MapAshlands": {
+  "name": "Ashlands",
+  "kind": "map"
+ },
  "MapReservoir": {
   "name": "Reservoir",
   "kind": "map"
@@ -809,6 +880,10 @@
  },
  "MapChasm": {
   "name": "Chasm",
+  "kind": "map"
+ },
+ "MapGhetto": {
+  "name": "Ghetto",
   "kind": "map"
  },
  "MapSpring_": {
@@ -835,6 +910,10 @@
   "name": "Swarm",
   "kind": "map"
  },
+ "MapDivineHeights": {
+  "name": "Lofty Summit",
+  "kind": "map"
+ },
  "MapWaywardIsle": {
   "name": "Wayward Isle",
   "kind": "map"
@@ -857,6 +936,10 @@
  },
  "MapFlotsam": {
   "name": "Flotsam",
+  "kind": "map"
+ },
+ "MapAmphitheatre": {
+  "name": "Amphitheatre",
   "kind": "map"
  },
  "MapMortuary": {
@@ -884,7 +967,7 @@
   "kind": "map"
  },
  "MapPrecipice": {
-  "name": "Precipice",
+  "name": "Forge",
   "kind": "map"
  },
  "MapArroyo": {
@@ -915,6 +998,10 @@
   "name": "Razed Fields",
   "kind": "map"
  },
+ "MapDocks": {
+  "name": "Docks",
+  "kind": "map"
+ },
  "MapMezzanine": {
   "name": "Mezzanine",
   "kind": "map"
@@ -927,8 +1014,96 @@
   "name": "Snowfall",
   "kind": "map"
  },
+ "MapSeptic": {
+  "name": "Septic",
+  "kind": "map"
+ },
+ "MapTrail": {
+  "name": "Creek",
+  "kind": "map"
+ },
  "MapExcavation": {
   "name": "Digsite",
+  "kind": "map"
+ },
+ "MapBirdColony": {
+  "name": "Colony",
+  "kind": "map"
+ },
+ "MapCrossing": {
+  "name": "Crossing",
+  "kind": "map"
+ },
+ "MapUrbanPark": {
+  "name": "Riverhold",
+  "kind": "map"
+ },
+ "MapFetid": {
+  "name": "Fetid",
+  "kind": "map"
+ },
+ "MapMarooned": {
+  "name": "Sandspit",
+  "kind": "map"
+ },
+ "MapChateau": {
+  "name": "Chateau",
+  "kind": "map"
+ },
+ "MapCatacombs": {
+  "name": "Catacombs",
+  "kind": "map"
+ },
+ "MapArchives": {
+  "name": "Archives",
+  "kind": "map"
+ },
+ "MapDomes": {
+  "name": "Domes",
+  "kind": "map"
+ },
+ "MapCabaret": {
+  "name": "Cabaret",
+  "kind": "map"
+ },
+ "MapCloister": {
+  "name": "Cloister",
+  "kind": "map"
+ },
+ "MapAsylum": {
+  "name": "Asylum",
+  "kind": "map"
+ },
+ "MapCircuit": {
+  "name": "Circuit",
+  "kind": "map"
+ },
+ "MapSuburb": {
+  "name": "Necropolis",
+  "kind": "map"
+ },
+ "MapDomicile": {
+  "name": "Domicile",
+  "kind": "map"
+ },
+ "MapMausoleum": {
+  "name": "Mausoleum",
+  "kind": "map"
+ },
+ "MapWharf": {
+  "name": "Wharf",
+  "kind": "map"
+ },
+ "MapOverlook": {
+  "name": "Vaal City",
+  "kind": "map"
+ },
+ "MapPlaza": {
+  "name": "Plaza",
+  "kind": "map"
+ },
+ "MapAcademy": {
+  "name": "Epitaph",
   "kind": "map"
  },
  "MapUniqueUntaintedParadise": {
@@ -1008,6 +1183,16 @@
  },
  "MapUniqueMerchant04_PirateShip": {
   "name": "The Voyage",
+  "kind": "map",
+  "unique": true
+ },
+ "MapUniqueMerchant05": {
+  "name": "Guidance on the Peaks",
+  "kind": "map",
+  "unique": true
+ },
+ "MapUniqueMerchant06": {
+  "name": "Hushed Sanctuary",
   "kind": "map",
   "unique": true
  },
@@ -1336,18 +1521,6 @@
   "kind": "boss",
   "label": "The Well of Souls"
  },
- "BossRush_Area1": {
-  "name": "Boss Rush Area 1",
-  "kind": "other"
- },
- "BossRush_Area2": {
-  "name": "Boss Rush Area 2",
-  "kind": "other"
- },
- "BossRush_Area3": {
-  "name": "Boss Rush Area 3",
-  "kind": "other"
- },
  "G_Endgame_Town": {
   "name": "The Ziggurat Refuge",
   "kind": "town"
@@ -1368,10 +1541,6 @@
  },
  "IncursionHubEndgame": {
   "name": "Vaal Ruins",
-  "kind": "other"
- },
- "DruidTrailer": {
-  "name": "Druid Trailer",
   "kind": "other"
  },
  "MapMothersoul_Male": {
@@ -1438,5 +1607,309 @@
  "PlayerAtlasHideoutInert": {
   "name": "Player Hideout",
   "kind": "hideout"
+ },
+ "Conquerors_Endgame_Recruit": {
+  "name": "Recruitment Outpost",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Village_Defence": {
+  "name": "Threatened Village",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Village_Defence2": {
+  "name": "Conquerors_Village_Defence2",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Village_Defence_Endgame": {
+  "name": "Vulnerable Colony",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Village_Offense": {
+  "name": "Corrupted Hamlet",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Village_Offense_Endgame": {
+  "name": "Defiled Village",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Village_Offense_Endgame_Story": {
+  "name": "Besieged Village",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_NobleCemetery": {
+  "name": "Crimson Cemetery",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_NobleCemetery_Endgame": {
+  "name": "Noble Necropolis",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Prison": {
+  "name": "Ogham Prison",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Prison_Endgame": {
+  "name": "Fortified Penitentiary",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_ForestCamp": {
+  "name": "Forest Outpost",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_ForestCamp_Endgame": {
+  "name": "Hostage Encampment",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Caravan": {
+  "name": "Bandit Caravan",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Caravan_Endgame": {
+  "name": "Outlaw Convoy",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_WaterTemple": {
+  "name": "Sacred Temple",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_WaterTemple_Endgame": {
+  "name": "Desert Forum",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_FaridunQimah": {
+  "name": "Arid Reservoir",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_FaridunQimah_Endgame": {
+  "name": "Dried Cistern",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_SerpentClan": {
+  "name": "Serpent Clan Stronghold",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_SerpentClan_Endgame": {
+  "name": "Serpent Territory",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_FaridunGates": {
+  "name": "Fortified Gate",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_FaridunGates_Endgame": {
+  "name": "Impenetrable Fortress",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Carver": {
+  "name": "Azak Village",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Carver_Endgame": {
+  "name": "Merciless Tribe",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Ziggurat": {
+  "name": "Imperilled Encampment",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Ziggurat_Endgame": {
+  "name": "Barren Marsh",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Picts_Ritual": {
+  "name": "Menacing Ritual Site",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Picts_Ritual_Endgame": {
+  "name": "Ominous Altar",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Picts_Village": {
+  "name": "Foreboding Village",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Picts_Village2": {
+  "name": "Foreboding Village",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Picts_Village_Endgame": {
+  "name": "Commune of the Lost",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_GoblinCamp": {
+  "name": "Kinfolk Bestiary",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_GoblinCamp_Endgame": {
+  "name": "Raucous Menagerie",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_LostMen_Ritual": {
+  "name": "Lost Men Ritual Site",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_LostMen_Ritual_Endgame": {
+  "name": "Necromancer's Gathering",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Karui_Offence": {
+  "name": "Raider Village",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Karui_Offence_Endgame": {
+  "name": "Frenzied Village",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Karui_Defence": {
+  "name": "Embattled Tribe",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Karui_Defence_Endgame": {
+  "name": "Coastal Warcamp",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_EstateSiege": {
+  "name": "Garrisoned Estate",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_EstateSiege_Endgame": {
+  "name": "Guarded Manse",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Lighthouse": {
+  "name": "Twilight Watchtower",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Lighthouse2": {
+  "name": "Twilight Watchtower",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Lighthouse_Endgame": {
+  "name": "Twilight Watchtower",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_QuarryCamp": {
+  "name": "Enslavement Quarry",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_QuarryCamp_Endgame": {
+  "name": "Treacherous Dig Site",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Temples": {
+  "name": "Heretical Temple",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Temples_Endgame": {
+  "name": "Gemling Sanctum",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Docks": {
+  "name": "Twilight Watchtower",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Docks_Endgame": {
+  "name": "Neglected Lighthouse",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Castle_Ezomyte": {
+  "name": "Rathmire Castle",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Castle_EzomytePvP": {
+  "name": "Ezomyte Castle",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Castle_Maraketh": {
+  "name": "Lazarin Castle",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Castle_MarakethPvP": {
+  "name": "Maraketh Castle",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Castle_Karui": {
+  "name": "Morukoa Castle",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Castle_KaruiPvP": {
+  "name": "Karui Castle",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Castle_Vampire": {
+  "name": "Frozen Lake",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Castle_Vampire_Arena": {
+  "name": "The Sanguar Sanctuary",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "Conquerors_Castle_Unclaimed": {
+  "name": "The Last Bastion",
+  "kind": "league",
+  "label": "Conquerors"
+ },
+ "GallowsLoginFilming": {
+  "name": "Login Scene",
+  "kind": "town"
  }
 }

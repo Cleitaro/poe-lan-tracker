@@ -2,7 +2,7 @@
 lane positions and ranking, gap to the fastest at each act and level, tonight's records.
 
 The number of acts comes from the game (games.py): PoE 1 has 10 acts and the endgame is
-"act 11"; PoE 2 has 6 (plus the Interludes in Early Access) and the endgame is `game.end`.
+"act 11"; PoE 2 has 6 and the endgame is `game.end`.
 """
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ def personal_time(st: dict, field: str, key, pause_away: bool) -> float | None:
 
 def _finished(reached: dict, k: int) -> str | None:
     """Key of the act entry that finished act k: k+1, or the next act reached after it
-    (a player can skip a segment, e.g. the PoE 2 Interludes)."""
+    (a segment can be missing from a player's log)."""
     later = sorted((int(a) for a in reached if int(a) > k), key=lambda a: reached[str(a)])
     return str(later[0]) if later else None
 

@@ -123,16 +123,16 @@ Without cloudflared and without `--public-url`, online mode still works for this
 ## Path of Exile 2
 The game is a **race setting** (gear → Race → Game): Path of Exile or Path of Exile 2. Everything follows it: the act columns, the lanes, the splits, the zones, the endgame, the leveling guide's pages. Changing it changes every screen; start a new race after (Race ▾ → Reset).
 
-- **Acts.** Path of Exile 2 has six acts at 1.0 (December 11, 2026). Until then the game has Acts 1–4 and the three Interludes, which the tracker shows as a fifth column, **INT**. The sixth column exists from the start: before 1.0 it shows the campaign time (the time the endgame was reached), like the last column always does.
+- **Acts.** Path of Exile 2 has six acts since 1.0 (December 11, 2026). The last column is the campaign time (the time the endgame was reached). Characters from Early Access logs (Acts 1–4 and the Interludes) aren't supported any more: their endgame split stays empty.
 - **New character:** back in **the Riverbank** (`G1_1`) after progressing.
-- **Endgame:** the first **map or boss arena** counts as "finished the campaign" (not a hideout: one can be claimed in Act 4). Waystone tiers come from the area level (T1 = 65 … T16 = 80). Pinnacle arenas (the Burning Monolith, the Citadels, …) are boss fights; Expedition and Abyss side areas show on the map run.
+- **Endgame:** the first **map or boss arena** counts as "finished the campaign" (not a hideout: one can be claimed in Act 4). Waystone tiers come from the area level (T1 = 65 … T16 = 80). Pinnacle arenas (the Burning Monolith, the Citadels, …) are boss fights; Expedition and Abyss side areas show on the map run. The villages and castles of the 1.0 league, Conquerors of Wraeclast, count as league time, including during the campaign.
 - **Mixed games.** An agent reading the other game's log is shown with a warning on its card, but isn't raced (no lane, splits, takeovers or sounds). Run it with `--game poe2` (or `poe1`), or change the race's game.
 - **Classes** come from the log (Witch, Monk, Huntress, Duelist, Shadow…): nothing to set.
 
-### Launch day (1.0): refresh the data
-The new acts are followed from the first minute: their area ids say their act (`G5_…` = Act 5), so lanes, splits and the guide work, with "Act 5 area" as the zone name. To get the real names and the final act structure (with or without the Interludes):
+### After a game patch: refresh the data
+The data files are from version 1.0.1. A campaign zone added later is still followed: its area id says its act (`G5_…` = Act 5), so lanes, splits and the guide work, with "Act 5 area" as the zone name. To get the real names of new zones, maps and league areas:
 
-1. Wait until the data export has the new version: https://github.com/repoe-fork/poe2 (commits named "Export 1.0…" or later).
+1. Wait until the data export has the new version: https://github.com/repoe-fork/poe2 (commits named "Export …").
 2. On the hub PC, with internet: `py tools/build_poe2_data.py`. It rewrites `zones_poe2.json` and `endgame_poe2.json`, and prints the acts it found.
 3. **Copy those two files to every player PC** (next to `agent.py`): the agents read the zones, not the hub. Restart the hub and the agents.
 
@@ -322,7 +322,7 @@ A page per act with 2–3 pictures (passive tree, gem links…) that switches by
 - Click an act number, ◀ ▶, or the arrow keys to look at other acts. **Back to Act N** (or Esc) follows again; reaching a new act also follows again.
 - Click a picture to zoom; click or Esc to close.
 - After the campaign it keeps the last act's page.
-- **Each build is for one game** (PoE 1: Acts 1–10; PoE 2: Acts 1–6, plus the Interludes until 1.0). A new build is for the race's game; **New build → Game** picks another. A copy, an export and an import keep the game. Guides made before PoE 2 support are PoE 1 builds.
+- **Each build is for one game** (PoE 1: Acts 1–10; PoE 2: Acts 1–6). A new build is for the race's game; **New build → Game** picks another. A copy, an export and an import keep the game. Guides made before PoE 2 support are PoE 1 builds.
 - A player with several builds gets a menu next to their name to switch builds.
 
 The guides are saved in the `guides/` folder next to `hub.py` (`builds.json` plus the pictures in `img/`; change it with `--guides PATH`). Like `sounds/`, copy it over when you unzip a new version of the tracker.

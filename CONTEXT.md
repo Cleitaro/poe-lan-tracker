@@ -38,7 +38,7 @@ A live dashboard for a **Path of Exile 1 or Path of Exile 2 LAN party league sta
 | File | Role |
 |---|---|
 | `games.py` | Game profiles (`poe1`, `poe2`): `acts`, `end` (= acts+1, the endgame "act"), `end_after`, `start_zone`, `lookup()`, `map_tier()`, `counts_as_end()`, `label()`/`short()`, `profile()`, log paths, `detect(path, sample)`. PoE 2 `_guess()` places unknown `G<n>_…` areas in Act n. |
-| `zones_poe2.json`, `endgame_poe2.json`, `mechanics_poe2.json`, `tools/build_poe2_data.py` | PoE 2 data from the repoe-fork/poe2 export (0.5.5 today): Acts 1–4 + "Interludes" (act 5, short "INT"), `end_after` = 4; trials and duplicate-layout zones in `extra`. |
+| `zones_poe2.json`, `endgame_poe2.json`, `mechanics_poe2.json`, `tools/build_poe2_data.py` | PoE 2 data from the repoe-fork/poe2 export (1.0.1.2.2, Dec 29, 2026): Acts 1–6, `end_after` = 6; trials and duplicate-layout zones in `extra`. |
 | `agent.py` | Tails Client.txt, parses it with logparse and sends state to the hub. `find_strand()` replays from the last `area "1_1_1"` (Twilight Strand) line, scanning up to 200 MB back. |
 | `logparse.py` | Parses Client.txt lines into player state and events. It also holds the per-player clock functions (`_empty_clock`, `set_cap`, `_tick`, `_start_clock`). |
 | `hub.py` | aiohttp server: routes (`make_app()`), WebSockets, persistence, conflict resolution for character identification, summary updates. |
@@ -67,7 +67,7 @@ A live dashboard for a **Path of Exile 1 or Path of Exile 2 LAN party league sta
 | `static/app/js/tv/scenes.js` | TV scenes: Race, Endgame and "The Night so far". |
 | `static/app/js/ui/settings.js`, `picker.js` | Settings dialog and the character picker. |
 | `static/app/css/*` | `tokens.css` (design tokens), `base.css`, `desktop.css`, `tv.css`, `phone.css`, `dialogs.css`. |
-| `tests/test_step2.py`, `tests/test_clock.py`, `tests/test_sounds.py`, `tests/test_guides.py`, `tests/test_poe2.py`, `tests/test_online.py` | 79 unittest tests. Run them with `python3 -m unittest discover -s tests`. All pass. |
+| `tests/test_step2.py`, `tests/test_clock.py`, `tests/test_sounds.py`, `tests/test_guides.py`, `tests/test_poe2.py`, `tests/test_online.py` | 80 unittest tests. Run them with `python3 -m unittest discover -s tests`. All pass. |
 
 ## 4. Log parsing (Client.txt)
 
@@ -179,13 +179,14 @@ Decisions taken: browser page (second monitor / phone), one page per act (1–10
 Decisions taken: keep both games, picked per race in the settings (`settings.game`); one game per race (agents of the other game are shown with a warning, not raced: `Hub.racers()`); the act structure is data-driven (decide the Interludes after 1.0); the LAN is the 1.0 launch (Dec 11, 2026); endgame = waystone tier + maps + pinnacle arenas + league mechanics; a real PoE 2 Client.txt will be checked later (the user will send one).
 
 - **Profile everywhere:** `race.summary(..., game=)`, `RaceRules.process(..., game=)`, `sounds.candidates(..., end)`, `Tracker(character, game)`; the front end gets `game` (profile), `games` (all profiles) and `layout` in the full payload and uses `actList()`, `actShort()`, `actLabel()`, `endAct()`, `otherGame()` from model.js.
-- **PoE 2 rules:** min 6 acts (1.0 columns exist now); endgame counts only for kinds map/boss and once `end_after` was reached (a hideout can be claimed in Act 4); tiers T1 = 65 … T16 = 80; no "Uber" prefix; side-area labels (Expedition, Abyss) added to the run's mechanics.
-- **Splits allow skipping:** finishing act k = the earliest later act entered (`race._finished`), so with 0.5 data "INT" and "A6" both show the campaign time.
-- **Act events carry `done`** (the act finished) and moments set `done_label` ("the Interludes"); titles become "FIRST TO FINISH THE INTERLUDES".
+- **PoE 2 rules:** six acts; endgame counts only for kinds map/boss and once `end_after` was reached (a hideout can be claimed in Act 4); tiers T1 = 65 … T16 = 80; no "Uber" prefix; side-area labels (Expedition, Abyss) added to the run's mechanics.
+- **Splits allow skipping:** finishing act k = the earliest later act entered (`race._finished`): a segment missing from the log shows the next one's time.
+- **Act events carry `done`** (the act finished) and moments set `done_label` ("Act 5"); an act whose label isn't "Act N" gets "the …".
 - **Agent:** `--game poe1|poe2|auto` (saved); `find_log(game)` picks the most recently written log; `game_of()` detects from the folder, else from area ids in the last MB; the start-zone marker for the replay comes from the game.
 - **Guides:** builds have a `game` (old ones = poe1); the editor's act tabs follow the build's game; New build has a Game choice.
 - **Demo:** `demo.py --poe2` (simulator `--game poe2`).
-- **Launch day:** `py tools/build_poe2_data.py` on the hub PC (needs the export to have 1.0), then copy `zones_poe2.json` + `endgame_poe2.json` to every agent PC and restart. Before that, `G5_…`/`G6_…` zones are tracked as "Act 5 area" etc.
+- **1.0 data (Dec 29, 2026, issue #1):** Acts 5 and 6 replaced the Interludes (`P<n>_…` ids are gone, so an Early Access character never gets an endgame split). `Conquerors_…` areas (the 1.0 league: villages from Act 1, castles in the endgame) are `league` areas labelled "Conquerors": they never start or end an act.
+- **After a patch:** `py tools/build_poe2_data.py`, then copy `zones_poe2.json` + `endgame_poe2.json` to every agent PC (or ship a new `poe-agent.exe`) and restart. Until then, unknown `G<n>_…` zones are tracked as "Act n area".
 
 ## 7e. Online mode (latest feature)
 
@@ -212,7 +213,7 @@ Decisions taken (Dec 4, 2026, GitHub issue #7): one hub for LAN and remote playe
 
 ## 9. Open items / ideas
 
-1. **Real-game rehearsal** with actual Client.txt files on all PCs before the league start. On 1.0 launch day: refresh the PoE 2 data (see 7d).
+1. **Real-game rehearsal** with actual Client.txt files on all PCs before the league start.
    - **Done (Dec 3): a real PoE 2 Client.txt** (94 MB, May–Dec 2026, 0.4–0.5.5, English client) was replayed: level-up, death, AFK and area lines match the PoE 1 formats; 9 new characters detected correctly (including a deleted-and-recreated name); the campaign ended on the first map each time. Fixes: `G_Endgame_Town` (the Ziggurat Refuge) is now an endgame town, `IncursionTemple` a league area ("Incursion"). Known: automatic detection can follow a lower-level friend when helping them in an early zone (the area-level fit rule, same as PoE 1); pinning the character avoids it. Include the TV sounds: check the volume on the real TV and that the browser voice exists on that PC.
 2. **French client support** for the death and AFK lines (and any other localized lines).
 3. **Remove `/classic`** once the v2 UI is validated in a real session.
