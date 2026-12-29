@@ -13,6 +13,7 @@ import {
 import { patch } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
 import { openPicker, refreshPicker } from "../ui/picker.js";
+import { openPlayerSounds } from "../ui/player-sounds.js";
 import { endgameBlock, eventItem } from "./phone.js";
 
 
@@ -57,6 +58,7 @@ function splitList(rows, keys, label) {
 function body(p) {
   const st = p.state || {}, phase = phaseOf(p);
   const conflict = conflictOf(p);
+  const own = Object.keys(state.playerSounds[p.name] || {}).length;
   const manual = st.follow_mode === "manual";
   const acts = state.summary.acts?.[p.name] || {};
   const levels = state.summary.levels?.[p.name] || {};
@@ -94,6 +96,17 @@ function body(p) {
     ${conflict ? `<div class="card-warn">${icon("warn", 18)}<span>${conflict.kind === "same"
       ? `Same character as ${esc(joinNames(conflict.with))}’s card`
       : `${esc(conflict.by)}’s card is pinned to ${esc(conflict.character)}, from this log`}</span></div>` : ""}
+  </section>
+
+  <section class="p-box" aria-labelledby="pp-snd">
+    <h2 id="pp-snd" class="d-label">SOUNDS</h2>
+    <div class="p-char-row">
+      <div class="grow p-char-text">
+        <b>${own ? `${own} of their own` : "Same as everyone"}</b>
+        <span class="muted small">What every screen plays when ${esc(p.name)} dies, levels up, starts a boss fight…</span>
+      </div>
+      <button type="button" class="btn" aria-haspopup="dialog" data-action="p-sounds" data-key="p-sounds">Change</button>
+    </div>
   </section>
 
   <section class="p-section" aria-labelledby="pp-now">
@@ -141,8 +154,10 @@ export function render(root, route) {
   if (!wired) {
     wired = true;
     root.addEventListener("click", (e) => {
-      const b = e.target.closest('[data-action="p-pick"]');
-      if (b && root.dataset.view === "player") openPicker(decodeURIComponent(location.pathname.split("/").pop()), b);
+      const b = e.target.closest('[data-action="p-pick"], [data-action="p-sounds"]');
+      if (!b || root.dataset.view !== "player") return;
+      const open = b.dataset.action === "p-pick" ? openPicker : openPlayerSounds;
+      open(decodeURIComponent(location.pathname.split("/").pop()), b);
     });
   }
   const main = root.querySelector(".p-page");

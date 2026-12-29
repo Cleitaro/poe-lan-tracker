@@ -86,6 +86,7 @@ class Hub:
         # manual: at `start`. `since` = last reset: anything earlier is ignored.
         self.race = {"mode": "auto", "start": None, "since": None}
         self.settings = settings_mod.clean(None)
+        self.player_sounds: dict[str, dict] = {}   # player name -> own sound choices (sounds.clean_own)
         self.rules = RaceRules()
         self.summary: dict = {}
         self._summary_json = ""
@@ -111,6 +112,9 @@ class Hub:
             self.events = data.get("events", [])
             self.race = {**self.race, **data.get("race", {})}
             self.settings = settings_mod.clean(data.get("settings"), self.library.ids())
+            own = {n: sounds_mod.clean_own(v, self.library.ids())
+                   for n, v in (data.get("player_sounds") or {}).items()}
+            self.player_sounds = {n: v for n, v in own.items() if v}
             self.rules = RaceRules(data.get("rules"))
             for name, p in self.players.items():
                 if "sigil" not in p or "slot" not in p:   # state saved by an older version
@@ -128,7 +132,7 @@ class Hub:
     def save(self) -> None:
         self._dirty = False
         data = {"players": self.players, "events": self.events, "race": self.race,
-                "settings": self.settings, "rules": self.rules.to_json()}
+                "settings": self.settings, "player_sounds": self.player_sounds, "rules": self.rules.to_json()}
         if self.saved_key:
             data["key"] = self.saved_key
         self.state_file.write_text(json.dumps(data), encoding="utf-8")
@@ -229,10 +233,12 @@ class Hub:
         """
         if not keys or time.time() - ev.get("ts", time.time()) > MAX_MOMENT_AGE:
             return
-        snd = sounds_mod.pick(keys, ev, self.settings)
+        players = [p for p in ev.get("players") or [ev.get("player")] if p]
+        own = self.player_sounds.get(players[0]) if len(players) == 1 else None
+        snd = sounds_mod.pick(keys, ev, self.settings, own)
         if not snd:
             return
-        snd["players"] = list(ev.get("players") or [ev.get("player")])
+        snd["players"] = players      # empty: about everyone (race start)
         if moments:
             moments[0]["sound"] = snd
         else:
@@ -246,6 +252,7 @@ class Hub:
             "events": self.events[-MAX_EVENTS:],
             "race": self.race_payload(),
             "settings": self.settings,
+            "player_sounds": self.player_sounds,
             "summary": self.summary,
             "game": self.game.profile(),
             "games": [g.profile() for g in games.GAMES.values()],
@@ -568,14 +575,42 @@ class Hub:
 
     # ---------------------------------------------------------------- sound library
     async def library_changed(self) -> web.Response:
-        """Push the library to every screen; events using a deleted sound go silent."""
+        """Push the library to every screen; events using a deleted sound go silent, and a
+        player's own choice of it goes back to everyone's sound."""
         await self.broadcast({"type": "library", "library": self.library.listing()})
         cleaned = settings_mod.clean(self.settings, self.library.ids())
         if cleaned != self.settings:
             self.settings = cleaned
             self._dirty = True
             await self.broadcast({"type": "settings", "settings": self.settings})
+        for name, own in list(self.player_sounds.items()):
+            if sounds_mod.clean_own(own, self.library.ids()) != own:
+                await self.set_player_sounds(name, own)
         return web.json_response(self.library.listing())
+
+    async def set_player_sounds(self, name: str, raw: dict) -> dict:
+        own = sounds_mod.clean_own(raw, self.library.ids())
+        if own:
+            self.player_sounds[name] = own
+        else:
+            self.player_sounds.pop(name, None)
+        self._dirty = True
+        await self.broadcast({"type": "player_sounds", "player": name, "events": own})
+        return own
+
+    async def api_player_sounds(self, request: web.Request) -> web.Response:
+        """{events: {key: {sound, vol, tts}}}: one player's own sounds, replacing their
+        previous ones. Events left out are the same as everyone's."""
+        name = request.match_info["name"]
+        if name not in self.players:
+            raise web.HTTPNotFound(text=f"No player called {name}.")
+        try:
+            events = (await request.json())["events"]
+        except (ValueError, KeyError, TypeError):
+            events = None
+        if not isinstance(events, dict):
+            raise web.HTTPBadRequest(text="expected {events: {...}}")
+        return web.json_response({"events": await self.set_player_sounds(name, events)})
 
     async def api_sounds_get(self, _request: web.Request) -> web.Response:
         return web.json_response(self.library.listing())
@@ -772,6 +807,7 @@ def make_app(hub: Hub) -> web.Application:
         web.get("/api/zones", hub.api_zones),
         web.post("/api/race", hub.api_race),
         web.post("/api/character", hub.api_character),
+        web.post("/api/players/{name}/sounds", hub.api_player_sounds),
         web.get("/api/settings", hub.api_settings_get),
         web.post("/api/settings", hub.api_settings_post),
         web.get("/api/sounds", hub.api_sounds_get),

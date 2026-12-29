@@ -5,9 +5,10 @@
 
 import { state, actions } from "../store.js";
 import { esc } from "../format.js";
-import { patch } from "./dom.js";
+import { patchDialog } from "./dom.js";
 import { icon } from "./icons.js";
 import { play, stop, measure } from "../audio.js";
+import { SAMPLE, lib, soundById, durations, soundOptions, eventGroups, uploadSounds, soundFileInput } from "./sound-parts.js";
 
 const SCENES = {
   race: { name: "The Race", desc: "Campaign lanes for every player" },
@@ -21,25 +22,12 @@ const DEFAULTS = {
   clock: { mode: "shared", pause_away: true, silence_min: 20 },
 };
 const SOUND_DEFAULTS = { quiet: false, cooldown: 3, map_tier: 16, events: {} };
-const MAX_FILE = 2 * 1024 * 1024;
-// What the voice says in a preview (the real line names the player and the act/boss/map).
-const SAMPLE = {
-  act_first: "Kolby finished act 3 first", act_record: "Kolby set a new record on act 3",
-  act_together: "Kolby and Mira finished act 3 together", act_done: "Kolby finished act 3",
-  campaign_win: "Kolby finished the campaign first!", campaign_done: "Kolby finished the campaign, place 2",
-  level_milestone: "Kolby is now level 90", level_any: "Kolby is now level 12",
-  death_boss: "Kolby died fighting The Maven", death_map: "Kolby died in a tier 16 map", death: "Kolby died",
-  boss_uber: "Kolby is fighting Uber Sirus", boss_start: "Kolby is fighting Sirus",
-  map_start: "Kolby entered Crimson Temple, tier 16", new_char: "Kolby started a new character",
-  player_join: "Kolby joined", player_leave: "Kolby left", race_start: "The race has started",
-};
 
 let dlg = null, draft = null, opener = null;
 const ui = {
   raceAuto: true, levelsText: "", resetArmed: false, error: "", busy: false, dragFrom: null,
   tab: "tv", note: "", uploading: false, uploadFor: null, renaming: null, delArmed: null, dropping: false,
 };
-const durations = new Map();   // sound url -> seconds (measured by the browser), null = unknown
 let fileInput = null;
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -181,22 +169,10 @@ function tvBody(scenes) {
 }
 
 // ------------------------------------------------------------------ sounds tab
-const lib = () => state.library || { builtin: [], files: [], events: [], total: 0, skipped: [], limits: {} };
 const evCfg = (key) => (draft.sounds.events[key] ||= { sound: null, vol: 80, tts: false });
-const soundById = (id) => [...lib().builtin, ...lib().files].find((x) => x.id === id);
 const mb = (n) => `${(n / 1048576).toFixed(1)} MB`;
 const kb = (n) => (n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : mb(n));
 const secs = (v) => (v == null ? "" : `${v < 10 ? v.toFixed(1) : Math.round(v)} s`);
-
-function soundOptions(selected) {
-  const L = lib();
-  const opt = (x) => `<option value="${esc(x.id)}" ${x.id === selected ? "selected" : ""}>${esc(x.name)}</option>`;
-  const missing = selected && !soundById(selected) ? `<option value="${esc(selected)}" selected>(missing sound)</option>` : "";
-  return `<option value="" ${selected ? "" : "selected"}>— None —</option>${missing}
-    <optgroup label="Built-in">${L.builtin.map(opt).join("")}</optgroup>
-    ${L.files.length ? `<optgroup label="Your sounds">${L.files.map(opt).join("")}</optgroup>` : ""}
-    <option value="__upload">Upload new…</option>`;
-}
 
 function eventRow(ev) {
   const e = evCfg(ev.key);
@@ -215,7 +191,11 @@ function eventRow(ev) {
 }
 
 function libraryRow(x) {
-  const used = Object.values(draft.sounds.events).filter((e) => e.sound === x.id).length;
+  const uses = (events) => Object.values(events).filter((e) => e.sound === x.id).length;
+  const shared = uses(draft.sounds.events);
+  const own = Object.values(state.playerSounds).reduce((n, events) => n + uses(events), 0);   // players' own choices
+  const used = shared + own;
+  const after = [shared && `${shared} event${shared > 1 ? "s" : ""} go silent`, own && `${own} player choice${own > 1 ? "s" : ""} back to everyone’s`].filter(Boolean).join(", ");
   const d = durations.get(x.url);
   const long = d != null && d > (lib().limits.seconds || 10);
   const name = ui.renaming === x.id
@@ -229,18 +209,12 @@ function libraryRow(x) {
       <span class="muted small lib-meta">${kb(x.size)}</span>
       <span class="small lib-meta ${used ? "" : "muted"}">${used ? `used by ${used}` : "unused"}</span>
       <button type="button" class="btn btn-icon btn-ghost" data-action="lib-rename" data-id="${esc(x.id)}" data-key="lr:${esc(x.id)}" aria-label="Rename ${esc(x.name)}">${icon("edit", 16)}</button>
-      <button type="button" class="btn ${ui.delArmed === x.id ? "btn-danger" : "btn-icon btn-ghost"}" data-action="lib-delete" data-id="${esc(x.id)}" data-key="ld:${esc(x.id)}" aria-label="Delete ${esc(x.name)}">${ui.delArmed === x.id ? (used ? `Delete? ${used} event${used > 1 ? "s" : ""} go silent` : "Click to delete") : icon("trash", 16)}</button>
+      <button type="button" class="btn ${ui.delArmed === x.id ? "btn-danger" : "btn-icon btn-ghost"}" data-action="lib-delete" data-id="${esc(x.id)}" data-key="ld:${esc(x.id)}" aria-label="Delete ${esc(x.name)}">${ui.delArmed === x.id ? (used ? `Delete? ${after}` : "Click to delete") : icon("trash", 16)}</button>
     </div>`;
 }
 
 function soundsBody() {
   const L = lib(), S = draft.sounds;
-  const groups = [];
-  for (const ev of L.events) {
-    let g = groups.find((x) => x.name === ev.group);
-    if (!g) groups.push(g = { name: ev.group, rows: [] });
-    g.rows.push(eventRow(ev));
-  }
   for (const x of [...L.builtin, ...L.files]) if (!durations.has(x.url)) {
     durations.set(x.url, null);
     measure(x.url).then((d) => { durations.set(x.url, d); if (dlg.open && ui.tab === "sounds") draw(); });
@@ -260,8 +234,8 @@ function soundsBody() {
 
     <section aria-labelledby="s-sndev" class="set-section ${S.quiet ? "is-quiet" : ""}">
       <h3 id="s-sndev" class="set-title">Events</h3>
-      <p class="muted small">One sound at a time: when an event matches several lines (a death in a boss fight is also a death), only the most specific one with a sound plays. <b>Voice</b> also reads the event out loud.</p>
-      ${groups.map((g) => `<div class="snd-group"><div class="snd-group-name">${esc(g.name)}</div>${g.rows.join("")}</div>`).join("")}
+      <p class="muted small">One sound at a time: when an event matches several lines (a death in a boss fight is also a death), only the most specific one with a sound plays. <b>Voice</b> also reads the event out loud. These are everyone’s sounds; players can choose their own on their page.</p>
+      ${eventGroups(L.events, eventRow)}
     </section>
 
     <section aria-labelledby="s-lib" class="set-section">
@@ -292,27 +266,12 @@ async function upload(files, forKey = null) {
   const list = [...files];
   if (!list.length) return;
   ui.uploading = true; ui.error = ""; ui.note = ""; draw();
-  const notes = [];
-  for (const f of list) {
-    if (f.size > MAX_FILE) { notes.push(`${f.name}: bigger than 2 MB, not uploaded.`); continue; }
-    try {
-      const url = URL.createObjectURL(f);
-      const d = await measure(url);
-      URL.revokeObjectURL(url);
-      const id = await actions.uploadSound(f);
-      const x = soundById(id);
-      if (x) durations.set(x.url, d);
-      if (forKey) evCfg(forKey).sound = id;
-      notes.push(`${f.name}: added${d != null && d > (lib().limits.seconds || 10) ? ` (${Math.round(d)} s long: it will be cut at ${lib().limits.seconds || 10} s)` : ""}${forKey ? " and chosen. Click Save to keep the choice." : "."}`);
-    } catch (err) {
-      notes.push(err.message || `${f.name}: couldn’t reach the hub.`);
-    }
-  }
-  ui.uploading = false; ui.note = notes.join(" ");
+  ui.note = await uploadSounds(list, forKey ? (id) => { evCfg(forKey).sound = id; } : null);
+  ui.uploading = false;
   if (dlg.open) draw();
 }
 
-const draw = () => patch(dlg, body());
+const draw = () => patchDialog(dlg, body());
 
 function bind(el) {
   const b = el.dataset.bind, i = Number(el.dataset.index);
@@ -384,15 +343,8 @@ function ensureDialog() {
   dlg.setAttribute("aria-labelledby", "set-title");
   document.body.appendChild(dlg);
   dlg.addEventListener("close", () => { stop(); opener?.focus?.(); });
-  fileInput = document.createElement("input");
-  fileInput.type = "file";
-  fileInput.accept = ".mp3,.wav,.m4a,.ogg,audio/*";
-  fileInput.multiple = true;
-  fileInput.hidden = true;
-  document.body.appendChild(fileInput);
-  fileInput.addEventListener("change", () => {
-    const files = [...fileInput.files], forKey = ui.uploadFor;
-    fileInput.value = "";
+  fileInput = soundFileInput(true, (files) => {
+    const forKey = ui.uploadFor;
     ui.uploadFor = null;
     upload(forKey ? files.slice(0, 1) : files, forKey);
   });
@@ -513,5 +465,6 @@ export function openSettings(from) {
   dlg._html = null;
   draw();
   dlg.showModal();
+  dlg.querySelector(".dlg-body").scrollTop = 0;
   dlg.querySelector(".dlg-body input")?.focus();
 }
