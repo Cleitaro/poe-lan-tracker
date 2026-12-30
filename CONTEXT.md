@@ -1,7 +1,20 @@
 # PoE LAN Tracker: context for a new conversation
 
-> To continue this project, attach this file **and** `poe-lan-tracker.zip` to a new Claude conversation and say what you want to do next.
-> The zip is the source of truth for the code. This file explains the what, why and how.
+> **Starting a new conversation:** open the repository folder (`git pull` first) in Claude Code. It reads `CLAUDE.md` by itself; ask it to read this file too, then say which feature you want. The code on `main` is the source of truth. This file explains the what, why and how.
+
+## 0. Where things stand (Dec 30, 2026)
+
+- **Used for real once:** the PoE 2 1.0 launch LAN on Dec 11, 2026. The user's verdict: it "worked pretty well".
+- **Last release:** v0.2.0 (Dec 6). The user asked for **no new release for now**.
+- **On `main` but not released yet:**
+  - PoE 2 1.0 data: Acts 5–6, Conquerors league (#10, §7d)
+  - French client (#11, §4)
+  - `/classic` removed (#12)
+  - sounds on any screen (#13, §7f)
+  - per-player sounds (#14, §7g)
+  - fix for partied players' cards swapping characters (#15, §4)
+- **To get these on the LAN PCs:** update and restart the hub for all of them. The player PCs also need a new agent (`poe-agent.exe` or the files) for the PoE 2 data and the French client.
+- **Only open issue:** #6, leveling guide phase 3. Everything left to do or check is in §9; how to add a feature is in §11.
 
 ## 1. What it is
 
@@ -47,9 +60,9 @@ A live dashboard for a **Path of Exile 1 or Path of Exile 2 LAN party league sta
 | `race.py` | `summary(players, start, zone_counts, since=None, clock=None)`: lanes, act/level splits, gaps, records. Also `personal_time()`. |
 | `moments.py` | `RaceRules`: highlights, "firsts"/"fastest", party merges, TV takeover queue. |
 | `settings.py` | `DEFAULTS` plus validation: TV scenes, takeovers, clock and sounds. |
-| `sounds.py` | TV sounds: `CATALOGUE` of 18 events, `clean()`, `candidates()` (most specific first), `pick()`, and `Library` (uploads in `sounds/`). |
+| `sounds.py` | Sounds: `CATALOGUE` of 18 events, `clean()`, `candidates()` (most specific first), `pick()`, and `Library` (uploads in `sounds/`). |
 | `static/sounds/*.wav`, `tools/build_sounds.py` | 10 built-in sounds, generated with the standard library. |
-| `guides.py` | Leveling guides: `Guides` class, builds (`id`, `owner`, `name`, `acts: {"1".."10": [{img, caption}]}`) and `active` (player → build id) in `guides/builds.json` (version 2; version 1 still loads), pictures in `guides/img/<sha1[:12]>.<ext>`; unused pictures deleted on save. `create` (empty / `copy_from` any build), `set_active`, `export` / `import_zip`. |
+| `guides.py` | Leveling guides: `Guides` class, builds (`id`, `owner`, `name`, `game`, `acts: {"1".."<last act of the game>": [{img, caption}]}`) and `active` (player → build id) in `guides/builds.json` (version 2; version 1 still loads), pictures in `guides/img/<sha1[:12]>.<ext>`; unused pictures deleted on save. `create` (empty / `copy_from` any build), `set_active`, `export` / `import_zip`. |
 | `static/app/js/views/guide.js`, `guide-edit.js`, `css/guide.css` | Guide viewer (`/guide`, `/guide/<player>`) and editor (`/guide/edit?player=`). |
 | `start_solo.bat` | Solo mode: hub with `--state solo_state.json` + agent `--solo` (localhost, not saved in agent_config.json). |
 | `static/app/js/audio.js` | Playback: priority, 2 s drop window, per-event cooldown, 10 s cut, voice (speechSynthesis), per-TV mute/volume in localStorage. |
@@ -66,7 +79,11 @@ A live dashboard for a **Path of Exile 1 or Path of Exile 2 LAN party league sta
 | `static/app/js/views/desktop.js`, `player.js`, `phone.js`, `tv.js` | Views. |
 | `static/app/js/tv/scenes.js` | TV scenes: Race, Endgame and "The Night so far". |
 | `static/app/js/ui/settings.js`, `picker.js` | Settings dialog and the character picker. |
-| `static/app/css/*` | `tokens.css` (design tokens), `base.css`, `desktop.css`, `tv.css`, `phone.css`, `dialogs.css`. |
+| `static/app/js/screen-sound.js`, `tabs.js`, `ui/sound-control.js` | Sounds on screens other than the TV (§7f). |
+| `static/app/js/ui/player-sounds.js`, `ui/sound-parts.js` | A player's own sounds (§7g). |
+| `static/app/js/format.js`, `sigils.js`, `ui/icons.js` | `esc()` and time formats; player shapes; icons. |
+| `.github/workflows/ci.yml`, `release.yml` | CI on every PR (tests on Windows + Linux with Python 3.10 and 3.13, JS syntax). A `v*.*.*` tag builds `poe-agent.exe` and the zip, and publishes a release. |
+| `static/app/css/*` | `tokens.css` (design tokens), `base.css`, `desktop.css`, `tv.css`, `phone.css`, `dialogs.css`, `guide.css`. |
 | `tests/test_step2.py`, `tests/test_clock.py`, `tests/test_sounds.py`, `tests/test_guides.py`, `tests/test_poe2.py`, `tests/test_online.py`, `tests/test_french.py`, `tests/test_tabs.py`, `tests/test_player_sounds.py`, `tests/test_characters.py` | 106 unittest tests (`test_tabs.py` runs `test_tabs.mjs` with node, skipped without it). Run them with `python3 -m unittest discover -s tests`. All pass. |
 
 ## 4. Log parsing (Client.txt)
@@ -110,25 +127,25 @@ A live dashboard for a **Path of Exile 1 or Path of Exile 2 LAN party league sta
 - Takeovers become **"Fastest to finish Act N"** (or "NEW FASTEST…" when someone beats the previous best) instead of "First to finish". "First to endgame" becomes "Fastest campaign".
 - The desktop header shows "SESSION" and each player card shows its own clock with a PAUSED tag.
 
-## 6. Act-split convention (latest change)
+## 6. Act-split convention
 
 Splits show **when each act was FINISHED**:
 
 - **A1** = Act 1 completed, which is the time Act 2 was entered.
-- **A10** = campaign time, which is the time endgame was entered.
+- **The last act** (A10 in PoE 1, A6 in PoE 2) = campaign time, which is the time endgame was entered.
 - There is **no END column** any more.
 
 How the code implements this:
 
-- `race.py` uses `ACT_SPLITS = 1..10`, and `_columns(..., shift=1)` reads `act_reached[str(k+1)]`.
-- Pace and gap use the last finished act. Records use split "10".
+- `race.py` makes one column per act of the game (`1..game.acts`); `_columns(..., shift=1)` gives when act k was finished: the earliest later act entered (`_finished`, §7d).
+- Pace and gap use the last finished act. The campaign record uses the last act's split.
 - Wording everywhere:
   - "finished Act N"
   - "FIRST TO FINISH ACT N"
   - "FASTEST TO FINISH ACT N"
-  - "finished Act 6 together"
+  - "finished Act 3 together"
 - Entering Act 1 creates no moment.
-- In the UI, the split tables use 10 columns: CSS `repeat(var(--cols,10), …)` on desktop and `repeat(10)` on the TV Night scene. The TV race lanes still use 11 positions (acts 1–10 plus endgame).
+- In the UI, the split tables have one column per act, and the race lanes one more position for the endgame. Use `actList()` / `endAct()` from `model.js`.
 
 ## 7. UI v2 (Claude Design redesign, fully implemented)
 
@@ -155,7 +172,7 @@ The UI was done in 5 steps: foundations, hub, desktop, TV, phone. It was tested 
 
 - Event labels: CAMPAIGN STARTED / FIRST TO FINISH ACT N / FASTEST ON ACT N / ACT N FINISHED.
 
-## 7b. TV sounds (latest feature)
+## 7b. TV sounds
 
 Decisions taken: events E1–E15 with their defaults (no overtake / death streak / AFK events); per-player overrides later; **TV only** plays sounds (since issue #8, other screens can too: §7f); limits 2 MB, 10 s, 50 files, 30 MB; `sounds/` folder next to `hub.py` with upload and "Rescan folder"; sounds sync with takeovers; built-in starter pack; voice (TTS) option; global quiet mode.
 
@@ -165,17 +182,17 @@ Decisions taken: events E1–E15 with their defaults (no overtake / death streak
 - **Records:** `moments.py` now sets `ev["record"]` when a fastest time beats a previous one.
 - **UI:** settings dialog has two tabs, "TV & race" and "Sounds". The TV shows a "Click anywhere to enable sound" chip until the page has had a click (autoplay policy) and a mute/volume control on mouse move.
 
-## 7c. Leveling guide (latest feature, phases 1 and 2)
+## 7c. Leveling guide (phases 1 and 2)
 
-Decisions taken: browser page (second monitor / phone), one page per act (1–10), pictures + captions (2–3 expected, max 6), stops at the campaign, one build per player, editable from any desktop, solo mode via `start_solo.bat`, guides moved between PCs by copying the `guides/` folder (no export/import), limits 5 MB per picture and 200 MB total, PoB import later.
+Decisions taken: browser page (second monitor / phone), one page per act, pictures + captions (2–3 expected, max 6), stops at the campaign, one build per player, editable from any desktop, solo mode via `start_solo.bat`, guides moved between PCs by copying the `guides/` folder (no export/import), limits 5 MB per picture and 200 MB total, PoB import later.
 
-- **Act followed:** the highest key of `act_reached` (≤10; "11" → Act 10 with "campaign done"); falls back to `zone.act`. An act with no pictures shows the last earlier act with pictures.
+- **Act followed:** the highest key of `act_reached` (the endgame "act" → the last act with "campaign done"); falls back to `zone.act`. An act with no pictures shows the last earlier act with pictures.
 - **API (phase 2, by build id):** `GET /api/guides` (`{builds, active, total, limits}`), `POST /api/guides` (`{owner, name?, copy_from?}`), `POST /api/guides/active` (`{player, build}`; only the owner's builds), `POST /api/guides/b/<id>` (`{name?, acts?}`: full replacement of the pages; acts left out are emptied), `DELETE /api/guides/b/<id>`, `POST /api/guides/b/<id>/pictures` (multipart `file`, `act`, `caption`), `GET /api/guides/b/<id>/export` (.zip: `build.json` with `format: "poe-lan-guide"` + `img/`), `POST /api/guides/import` (multipart `file`, `owner`; sizes checked before reading each member; bad pictures skipped). Pictures at `/guides/img/<name>` (cached forever: content-hashed). Changes broadcast `{"type":"guides"}`; the full payload has `guides`.
 - **Phase 2 decisions (defaults taken):** up to 10 builds per player; the followed build is stored on the hub (every screen agrees) and can be switched from the editor, the viewer and the player page; "New build" starts empty or from any build on the hub (a copy owned by that player); import up to 60 MB; same build name for one player gets " (2)".
 - **Editor UX:** paste (Ctrl+V) anywhere on the page, drop, or upload; captions saved on Enter/blur; ◀ ▶ reorder; two-click delete. First picture = biggest spot in the viewer (3 pictures: first spans two rows).
 - **Next phases:** steps within an act, PoB import, always-on-top overlay window.
 
-## 7d. Path of Exile 2 (latest feature)
+## 7d. Path of Exile 2
 
 Decisions taken: keep both games, picked per race in the settings (`settings.game`); one game per race (agents of the other game are shown with a warning, not raced: `Hub.racers()`); the act structure is data-driven (decide the Interludes after 1.0); the LAN is the 1.0 launch (Dec 11, 2026); endgame = waystone tier + maps + pinnacle arenas + league mechanics; a real PoE 2 Client.txt will be checked later (the user will send one).
 
@@ -189,7 +206,7 @@ Decisions taken: keep both games, picked per race in the settings (`settings.gam
 - **1.0 data (Dec 29, 2026, issue #1):** Acts 5 and 6 replaced the Interludes (`P<n>_…` ids are gone, so an Early Access character never gets an endgame split). `Conquerors_…` areas (the 1.0 league: villages from Act 1, castles in the endgame) are `league` areas labelled "Conquerors": they never start or end an act.
 - **After a patch:** `py tools/build_poe2_data.py`, then copy `zones_poe2.json` + `endgame_poe2.json` to every agent PC (or ship a new `poe-agent.exe`) and restart. Until then, unknown `G<n>_…` zones are tracked as "Act n area".
 
-## 7e. Online mode (latest feature)
+## 7e. Online mode
 
 Decisions taken (Dec 4, 2026, GitHub issue #7): one hub for LAN and remote players together; "LAN mode" (default, unchanged, no key) and "Online mode"; provider-agnostic (Tailscale, a tunnel or port forwarding), with a built-in Cloudflare quick tunnel in phase 2 (`hub.py --online` starts `cloudflared` if installed, plus `start_hub_online.bat`); one room key for everything (a read-only spectator link maybe later); no "remote" badge; sounds on remote screens = issue #8 (done, §7f).
 
@@ -211,7 +228,7 @@ Decisions taken (Dec 29, 2026, GitHub issue #8): a speaker button in the page he
 - **iPhone:** a page may only play an audio element started by a tap, so `audio.js` reuses one element, started with silence on the first click. Its volume can't be changed by a page. **Not tried on a real iPhone yet.**
 - **UI:** `<sound-control>` (`ui/sound-control.js`) is a custom element so that it survives the header redraws. Its CSS prefix is `ss-` (`snd-` is the settings' sound list).
 
-## 7g. Per-player sounds (latest feature)
+## 7g. Per-player sounds
 
 Decisions taken (Dec 29, 2026, GitHub issue #5): edited on the player's page, saved apart from the settings (the settings window saves everything at once, so two people would overwrite each other); every event about one player (not `act_together` and `race_start`, `sounds.SHARED`); the player's own sound wins over everyone's more specific one; cooldown per player for own sounds; kept under the player's name for both games; "Whose events" (everyone or one player) in the speaker panel.
 
@@ -225,30 +242,55 @@ Decisions taken (Dec 29, 2026, GitHub issue #5): edited on the player's page, sa
 
 - **Windows:** Python is installed via the `py` launcher. Run `py -m pip install -r requirements.txt` first. A missing aiohttp caused the first demo crash.
 - **Second machine couldn't reach `http://<hub-ip>:8765`:** this was the Windows firewall. `allow_firewall.bat` opens 8765/TCP and 8766/UDP. After that, the Mac reached the hub fine in Safari, over Wi-Fi to a wired hub.
-- **The hub showed demo data:** the demo and a real hub share `hub_state.json`. Delete it, or use Reset, before a real session.
+- **Demo data:** the demo keeps its own state in `sim/demo_state.json` and never touches the real `hub_state.json`, but it does share the `sounds/` and `guides/` folders. Only one hub can use port 8765 at a time.
 - **Earlier bugs that were fixed:**
   - active time exceeding wall time (out-of-order simulator timestamps)
   - a late joiner with no act times (Strand route order)
   - the TV lane label overlapping the player column
-  - act splits off by one (the latest fix)
+  - act splits off by one
+  - partied players' cards showing each other's character (§4)
 
 ## 9. Open items / ideas
 
-1. **Real-game rehearsal** with actual Client.txt files on all PCs before the league start.
-   - **Done (Dec 3): a real PoE 2 Client.txt** (94 MB, May–Dec 2026, 0.4–0.5.5, English client) was replayed: level-up, death, AFK and area lines match the PoE 1 formats; 9 new characters detected correctly (including a deleted-and-recreated name); the campaign ended on the first map each time. Fixes: `G_Endgame_Town` (the Ziggurat Refuge) is now an endgame town, `IncursionTemple` a league area ("Incursion"). Known: automatic detection can follow a lower-level friend when helping them in an early zone (the area-level fit rule, same as PoE 1); pinning the character avoids it. Include the TV sounds: check the volume on the real TV and that the browser voice exists on that PC.
-2. **French client:** replay a full real French log (deaths, AFK, how NPC lines are written).
-3. Done: `/classic` removed (issue #4).
-4. Done: per-player sounds (issue #5, §7g).
-5. **Leveling guide phase 3:** steps within an act, PoB import, overlay window.
-6. **Online mode:** a real test with a friend outside the network (phone on 4G at least). Try the sounds on a real iPhone and Android phone too (§7f).
-7. Anything new: features, tweaks, bugs found during rehearsal.
+**To build**
 
-## 10. How the user and Claude have worked
+1. **Leveling guide phase 3 (issue #6):** steps within an act, Path of Building import, always-on-top window. Three separate pieces: plan them one at a time.
+2. New features and tweaks from the user.
+
+**To check with real data or devices**
+
+1. **The Dec 11 LAN logs** (on the players' PCs, not available yet): replay a real party through the hub. How often the game writes teammates' level-ups is not known, and the character detection (§4) depends on it. They would also check the PoE 2 1.0 data.
+2. **A full real French log:** deaths, AFK, how NPC lines are written.
+3. **Sounds** on a real iPhone and Android phone (§7f), and on the real TV (volume, browser voice). Picking a file with "Upload new…" in a player's Sounds window was not tried either.
+4. **Online mode** with a friend outside the network (phone on 4G at least).
+
+**Known limits**
+
+- Automatic detection can follow a lower-level friend when helping them in an early zone (the area-level fit rule, same as PoE 1); pinning the character avoids it.
+- Two players grouped from their very first level-up can have identical logs: both cards then show ⚠ until someone picks a character (§4).
+- Deaths and AFK are read in English and French only.
+
+**Already checked:** a real PoE 2 `Client.txt` (Dec 3; 94 MB, May–Dec 2026, versions 0.4–0.5.5, English client). Level-up, death, AFK and area lines match the PoE 1 formats, 9 new characters were detected correctly, and the campaign ended on the first map each time.
+
+## 10. How the user and Claude work together
 
 - The user is French and writes in English. Claude replies in English.
-- For a non-trivial change, Claude first proposes a **plan with decision points**. The user answers with numbered decisions, then says "go".
-- Claude delivers each change as an updated `poe-lan-tracker.zip`:
-  - tests passing
-  - README updated
-  - demo artifacts cleaned out (`sim/`, `hub_state.json`, `__pycache__`)
-- Claude verifies UI changes by running `demo.py` and taking Playwright screenshots.
+- **Plan first:** for a non-trivial change, Claude proposes a plan with numbered decision points and a recommended option for each. The user answers, then says "go".
+- **One branch per change**, from an up-to-date `main` (`feature/…`, `fix/…`). Commit, open a PR, and merge (squash) **only when the user says so**, and only once CI passes. Never tag or publish a release unless asked.
+- **Done means:** tests pass, new rules have tests, UI checked in a browser with the demo, README updated, this file updated for design decisions, and the demo's files in `sim/` removed.
+- The user also works from a Windows PC; players are on Windows.
+
+## 11. Adding a feature: where to start
+
+| You want to… | Start here |
+|---|---|
+| Read something new from the log | `logparse.py` (`Tracker.feed()`: one line → state and events). Add the French wording too, and a test with real lines. The player PCs will need a new agent. |
+| Add a rule, a record or a TV takeover | `race.py` (times and gaps) or `moments.py` (`RaceRules.process()`) |
+| Add a setting | `settings.py` (`DEFAULTS` + validation), then `static/app/js/ui/settings.js` |
+| Add a sound event | `sounds.py` (`CATALOGUE`, `candidates()`); settings and player windows list the catalogue |
+| Add a route or a live message | `hub.py`: `make_app()`; `broadcast({"type": …})`, handled in `static/app/js/store.js`; also put the data in the `full` payload, for screens that connect later |
+| Add a page or a panel | `router.js`, `views/`, helpers in `model.js`, colours and sizes in `css/tokens.css`. Pass log text through `esc()`. |
+| Add a data file | also list it in `build_agent_exe.bat` **and** `.github/workflows/release.yml` if the agent needs it |
+| Support something in one game only | `games.py` profile; never hard-code act numbers |
+
+Questions worth asking for every feature: does it only need `Client.txt`? PoE 1, PoE 2 or both? Which screens (desktop, TV, phone)? What happens for a late joiner, in personal clock mode, in online mode, and when a log is replayed? Does it need a new agent on the player PCs?
