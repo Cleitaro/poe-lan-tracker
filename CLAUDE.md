@@ -1,12 +1,12 @@
 # Exile LAN Tracker — notes for Claude Code
 
-A live dashboard for a **Path of Exile 1 or 2 LAN league start** (3–6 players on one network). Each player's PC runs an **agent** that tails the game's `Client.txt` and sends state to a **hub**. The hub serves the dashboard to desktops, a TV and phones. `CONTEXT.md` has the full design history and every past decision: read the relevant section before changing a feature.
+A live dashboard for a **Path of Exile 1 or 2 LAN league start** (3–6 players on one network). Each player's PC runs an **agent** that tails the game's `Client.txt` and sends state to a **hub**. The hub serves the dashboard to desktops, a TV and phones. `CONTEXT.md` has the full design history and every past decision: read §0 (where things stand) and §11 (where to start for a new feature) first, then the section of the feature you change.
 
 ## Hard rules
 
 - **ToS-safe by design.** The agent only reads `Client.txt`. Never read game memory, sniff packets, send input, capture the screen or touch the game process. Don't propose features that would.
 - **Dependencies:** Python 3.10+ and `aiohttp>=3.9` only. Front end: vanilla ES modules, **no build step**, no npm. Don't add dependencies without asking.
-- **Windows first:** players run the `.bat` helpers with the `py` launcher; `build_agent_exe.bat` bundles the data files with PyInstaller (add any new data file there).
+- **Windows first:** players run the `.bat` helpers with the `py` launcher; `build_agent_exe.bat` bundles the data files with PyInstaller (add any new data file there **and** in `.github/workflows/release.yml`).
 - **Never commit** runtime or personal data: `hub_state.json`, `solo_state.json`, `agent_config.json`, `sim/`, `sounds/` (uploaded sounds), `guides/` (guide pictures), any `Client.txt`, `dist/`, `build/`, `__pycache__/`.
 
 ## How the user works
@@ -14,8 +14,11 @@ A live dashboard for a **Path of Exile 1 or 2 LAN league start** (3–6 players 
 - The user is French and writes in English. **Reply in English.**
 - For any non-trivial change: first propose a **plan with numbered decision points** (with a recommended option). The user answers with numbered decisions, then says "go". Don't start building before that.
 - A change is done when: tests pass, README (and `CONTEXT.md` for design decisions) are updated, and UI changes were checked in a browser (run `demo.py`, look at desktop 1440 px, TV 1920×1080, phone ~390 px).
+- **Git:** one branch per change from an up-to-date `main`, then a PR. Commit, open the PR and merge (squash, once CI passes) only when the user says so. **Never tag or publish a release unless asked** (a `v*.*.*` tag publishes one).
 
 ## Commands
+
+On a Mac use `python3`, on Windows `py`.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -58,4 +61,5 @@ Key conventions:
 
 - Path of Exile 2 **1.0** data is in (export 1.0.1.2.2, Dec 29, 2026): six acts, no Interludes. After a game patch, run `tools/build_poe2_data.py`, then copy `zones_poe2.json` + `endgame_poe2.json` to every agent PC.
 - A real PoE 2 `Client.txt` was checked on Dec 3: formats match PoE 1 (English client). The French client's lines are supported too (`tests/test_french.py`).
-- Open items (see `CONTEXT.md` §9): real-game rehearsal on all PCs; replay a full real French log; leveling guide phase 3 (steps within an act, Path of Building import, always-on-top window).
+- `main` is ahead of the last release (v0.2.0): see `CONTEXT.md` §0. The player PCs need a new agent for the PoE 2 1.0 data and the French client.
+- To build: leveling guide phase 3 (issue #6). To check: the Dec 11 LAN logs, a full real French log, sounds on real phones. Details in `CONTEXT.md` §9.
