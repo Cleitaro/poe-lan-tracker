@@ -18,6 +18,9 @@ export const gameProfile = (id) => state.games.find((g) => g.id === id) || state
 /** "PoE 2" — short game name for tags. */
 export const gameShort = (id) => (id === "poe2" ? "PoE 2" : "PoE 1");
 
+/** The world map page only knows Path of Exile 2. */
+export const hasWorldMap = () => state.game.id === "poe2";
+
 /** Short badge for where the player is: ACT 7, T14, BOSS, DELVE, HIDEOUT… */
 export function phaseOf(p) {
   const z = p?.state?.zone;

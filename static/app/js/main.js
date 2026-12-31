@@ -12,12 +12,13 @@ import * as player from "./views/player.js";
 import * as phone from "./views/phone.js";
 import * as guide from "./views/guide.js";
 import * as guideEdit from "./views/guide-edit.js";
+import * as map from "./views/map.js";
 import * as mapEdit from "./views/map-edit.js";
 
-const VIEWS = { desktop, tv, player, phone, guide, guideEdit, mapEdit };
+const VIEWS = { desktop, tv, player, phone, guide, guideEdit, map, mapEdit };
 const TITLES = { desktop: "Exile LAN Tracker", tv: "Exile LAN · TV", phone: "Exile LAN",
   guide: "Leveling guide · Exile LAN", guideEdit: "Leveling guides · Exile LAN",
-  mapEdit: "Map editor · Exile LAN" };
+  map: "World map · Exile LAN", mapEdit: "Map editor · Exile LAN" };
 const root = document.getElementById("app");
 // Phones (and narrow windows) get the 4-tab phone layout instead of the desktop dashboard.
 const narrow = matchMedia("(max-width: 700px)");

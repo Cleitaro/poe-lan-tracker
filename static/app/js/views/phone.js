@@ -6,7 +6,7 @@ import { esc, clockTime, dur } from "../format.js";
 import { live, playerClock } from "../live.js";
 import { sigilSvg } from "../sigils.js";
 import {
-  phaseOf, placeOf, inEndgame, gapText, splitText, joinNames, clockMode, actList, actShort, actLabel, endAct,
+  phaseOf, placeOf, inEndgame, gapText, splitText, joinNames, clockMode, actList, actShort, actLabel, endAct, hasWorldMap,
 } from "../model.js";
 import { playerHref, currentRoute } from "../router.js";
 import { patch, slots } from "../ui/dom.js";
@@ -100,6 +100,7 @@ function playersTab() {
   if (!list.length) return '<p class="muted">Waiting for agents… Start the agent on each PC.</p>';
   return `
   ${banner()}
+  ${hasWorldMap() ? `<a data-link href="/map" class="m-maplink">${icon("map", 18)} World map ${icon("chevron-right", 16, "var(--muted)", 2.2)}</a>` : ""}
   <ul class="m-list">
     ${list.map((p) => {
       const st = p.state || {}, phase = phaseOf(p);

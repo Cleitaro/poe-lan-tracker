@@ -8,7 +8,7 @@ import { live, playerClock } from "../live.js";
 import { sigilSvg } from "../sigils.js";
 import {
   phaseOf, placeOf, characterLine, inEndgame, runTime, gapText, splitText, conflictOf, conflictText,
-  timeSplit, joinNames, clockMode, actList, actShort, endAct, otherGame, gameShort,
+  timeSplit, joinNames, clockMode, actList, actShort, endAct, otherGame, gameShort, hasWorldMap,
 } from "../model.js";
 import { playerHref, guideHref, guideEditHref } from "../router.js";
 import { patch, slots } from "../ui/dom.js";
@@ -54,6 +54,7 @@ function header() {
             <small>Clears the clock, splits and event history</small></button>
         </div>
       </details>
+      ${hasWorldMap() ? `<a class="btn" data-link href="/map">${icon("map")} World map</a>` : ""}
       <a class="btn" data-link href="${guideEditHref()}">${icon("book")} Guides</a>
       <a class="btn btn-primary" href="/tv" target="_blank" rel="noopener">${icon("tv")} Open TV view</a>
       <sound-control></sound-control>
