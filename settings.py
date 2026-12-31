@@ -12,6 +12,7 @@ import sounds as sounds_mod
 
 SCENES = {
     "race": "The Race",
+    "map": "World map",              # Path of Exile 2 only; lasts map.sec per act with players
     "endgame": "Endgame",
     "night": "The Night so far",
 }
@@ -22,6 +23,7 @@ DEFAULTS: dict = {
         # Played top to bottom, then repeat.
         "scenes": [
             {"id": "race", "on": True, "sec": 40},
+            {"id": "map", "on": True, "sec": 20},     # sec unused, see "map" below
             {"id": "endgame", "on": True, "sec": 30},
             {"id": "night", "on": True, "sec": 20},
         ],
@@ -40,7 +42,10 @@ DEFAULTS: dict = {
         "every_death": False,        # noisy in the campaign
     },
     "ticker": {"count": 3},          # highlights at the bottom of the TV; 0 hides it
-    "map": {"sec": 20},              # world map: how long each act stays before the next one
+    "map": {
+        "sec": 20,                   # world map: how long each act stays before the next one
+        "notices": True,             # banners on the map: deaths, acts, records, bosses, levels
+    },
     "clock": {
         # shared:   one race clock for everyone (splits = time since race start)
         # personal: each player's own clock, from their new character's Twilight Strand
@@ -112,5 +117,6 @@ def clean(raw: dict | None, known_sounds: set[str] | None = None) -> dict:
     out["ticker"]["count"] = _int(tick.get("count"), 0, 5, DEFAULTS["ticker"]["count"])
     wm = raw.get("map") if isinstance(raw.get("map"), dict) else {}
     out["map"]["sec"] = _int(wm.get("sec"), 5, 600, DEFAULTS["map"]["sec"])
+    out["map"]["notices"] = _bool(wm.get("notices"), DEFAULTS["map"]["notices"])
     out["sounds"] = sounds_mod.clean(raw.get("sounds"), known_sounds)
     return out

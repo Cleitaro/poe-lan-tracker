@@ -22,7 +22,7 @@ On a Mac use `python3`, on Windows `py`.
 
 ```bash
 python -m pip install -r requirements.txt
-python -m unittest discover -s tests          # 126 tests, all must pass (two need node)
+python -m unittest discover -s tests          # 130 tests, all must pass (three need node)
 python demo.py                                # hub + 5 simulated players → http://localhost:8765
 python demo.py --poe2                         # same night in Path of Exile 2
 python hub.py                                 # real hub (port 8765, UDP beacon 8766)
@@ -45,11 +45,11 @@ Pages: `/` desktop, `/tv`, `/race` `/endgame` `/events` (phone), `/player/<name>
 | Agent | `agent.py` (finds/tails the log, `--game`, `--solo`, replays from the character's start) |
 | Hub | `hub.py` (aiohttp routes in `make_app()`, WebSockets `/ws/agent` `/ws/view`, persistence, `racers()` = players of the race's game) |
 | Online mode | `access.py` (room key, join links, key-check middleware), `tunnel.py` (Cloudflare quick tunnel via `cloudflared`, host only), `start_hub_online.bat`; LAN mode = no key, unchanged |
-| Race | `race.py` (splits = when each act was **finished**, gaps, lanes, records), `moments.py` (firsts, fastest, party merges, TV takeovers) |
-| Settings | `settings.py` (defaults + validation; `game`, `tv`, `takeover`, `clock`, `sounds`) |
+| Race | `race.py` (splits = when each act was **finished**, gaps, lanes, records), `moments.py` (firsts, fastest, party merges, TV takeovers, map banners) |
+| Settings | `settings.py` (defaults + validation; `game`, `tv`, `takeover`, `map`, `clock`, `sounds`) |
 | Sounds | `sounds.py` (event catalogue, which event plays which sound, library in `sounds/`), `static/sounds/` built-ins (`tools/build_sounds.py`); on screens other than the TV: `static/app/js/screen-sound.js`, `tabs.js` (one tab per browser plays), `ui/sound-control.js`; a player's own: `Hub.player_sounds`, `sounds.pick(own=)`, `ui/player-sounds.js` |
 | Leveling guide | `guides.py` (builds per player with a `game`, pictures in `guides/`, export/import .zip) |
-| World map | `worldmap.py` (pictures, zone pins, framing in `static/maps/`, committed; `place()` = where a player is), `views/map.js` (`/map`), `map-layout.js`, `views/map-edit.js`; notifications and the TV scene are next (`CONTEXT.md` §7h) |
+| World map | `worldmap.py` (pictures, zone pins, framing in `static/maps/`, committed; `place()` = where a player is), `world-map.js` (map, markers, banners: shared by `/map` and the TV scene), `views/map.js` (`/map`), `map-layout.js`, `notices.js` (banner queue), `views/map-edit.js` (`CONTEXT.md` §7h) |
 | Front end | `static/app/js/` — `store.js` (state, actions), `model.js` (derived data: `actList()`, `actShort()`, `endAct()`, `otherGame()`…), `router.js`, `views/` (desktop, player, phone, tv, guide, guide-edit), `tv/scenes.js`, `ui/` (dom `patch()`, settings dialog, icons), `audio.js`; CSS in `static/app/css/` (design tokens in `tokens.css`) |
 | Simulation | `simulator.py` (fake `Client.txt`, `--game`), `demo.py` |
 

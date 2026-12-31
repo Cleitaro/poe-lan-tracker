@@ -36,6 +36,10 @@ export const onSound = (fn) => { soundListeners.add(fn); return () => soundListe
 const momentListeners = new Set();
 export const onMoment = (fn) => { momentListeners.add(fn); return () => momentListeners.delete(fn); };
 
+// Feed events as they arrive: fn(event, changed). Not the ones already there on (re)connecting.
+const eventListeners = new Set();
+export const onEvent = (fn) => { eventListeners.add(fn); return () => eventListeners.delete(fn); };
+
 /** Current time on the hub's clock (epoch seconds). */
 export const now = () => Date.now() / 1000 + state.offset;
 
@@ -101,6 +105,9 @@ function handle(msg) {
       state.players[msg.player.name] = msg.player;
       break;
     case "event":
+      for (const fn of eventListeners) {
+        try { fn(msg.event, !!msg.replace); } catch (e) { console.error(e); }
+      }
       if (msg.replace) {                       // e.g. partied players merged into one event
         const i = state.events.findIndex((e) => e.id === msg.event.id);
         if (i >= 0) state.events[i] = msg.event;

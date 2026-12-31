@@ -39,7 +39,7 @@ class SettingsTest(unittest.TestCase):
             "takeover": {"sec": 999, "map_death_tier": 0, "levels": "90; 95, abc, 100, 95"},
             "ticker": {"count": 9},
         })
-        self.assertEqual([x["id"] for x in s["tv"]["scenes"]], ["night", "race", "endgame"])
+        self.assertEqual([x["id"] for x in s["tv"]["scenes"]], ["night", "race", "map", "endgame"])
         self.assertEqual(s["tv"]["scenes"][0], {"id": "night", "on": False, "sec": 5})
         self.assertEqual(s["tv"]["scenes"][1]["sec"], 45)
         self.assertTrue(s["tv"]["skip_empty"])          # not a bool -> default
@@ -155,6 +155,32 @@ class MomentsTest(unittest.TestCase):
         b, _, _ = self.send("Thorne", {"kind": "zone"})
         self.assertFalse(a["highlight"] or b["highlight"])
         self.assertEqual(b["id"], a["id"] + 1)
+
+    def test_map_banners(self):
+        new, _, ms = self.send("Kolby", {"kind": "death", "zone": "The Red Vale", "act": 1})
+        self.assertTrue(new["notice"])                  # no takeover for it, a banner all the same
+        self.assertEqual(ms, [])
+        self.assertTrue(self.send("Kolby", {"kind": "boss", "boss": "Sirus"})[0]["notice"])
+        self.assertTrue(self.send("Kolby", {"kind": "level", "level": 90})[0]["notice"])
+        self.assertTrue(self.send("Kolby", {"kind": "act", "act": 2})[0]["notice"])
+        self.assertTrue(self.send("Oren", {"kind": "act", "act": 2})[0]["notice"])         # not only the first
+        for ev in ({"kind": "act", "act": 1}, {"kind": "level", "level": 42}, {"kind": "zone", "zone": "x"},
+                   {"kind": "map", "tier": 16}):
+            self.assertNotIn("notice", self.send("Sable", ev)[0], ev)
+        late = self.send("Kolby", {"kind": "death", "ts": NOW - 600})[0]
+        self.assertNotIn("notice", late)
+        off = settings_mod.clean({"map": {"notices": False}})
+        self.assertNotIn("notice", self.send("Kolby", {"kind": "death"}, settings=off)[0])
+
+    def test_a_beaten_record_says_whose_it_was(self):
+        personal = {"own": 100, "best": ("Oren", 160), "others": [160]}
+        new, _, _ = self.rules.process({"kind": "act", "act": 3, "ts": NOW}, "Kolby", player("Kolby"), [],
+                                       self.settings, now=NOW, personal=personal)
+        self.assertEqual((new["record"], new["t"], new["prev"], new["prev_t"]), (True, 100, "Oren", 160))
+
+    def test_old_settings_get_the_map_scene_last(self):
+        old = {"tv": {"scenes": [{"id": i, "on": True, "sec": 30} for i in ("race", "endgame", "night")]}}
+        self.assertEqual([x["id"] for x in settings_mod.clean(old)["tv"]["scenes"]], ["race", "endgame", "night", "map"])
 
     def test_persistence_round_trip(self):
         self.send("Kolby", {"kind": "act", "act": 2})
