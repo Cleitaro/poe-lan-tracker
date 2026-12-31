@@ -1,0 +1,64 @@
+/* World map editor (/map/edit). Page, header and tabs come from the guide editor (guide.css). */
+
+.me-page { max-width: 1800px; }
+.me-page code { font-size: 0.95em; color: var(--text-2); }
+.me-body { display: flex; flex-direction: column; gap: 14px; }
+.me-body[hidden] { display: none; }
+.me-cols { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; align-items: start; }
+
+/* zones */
+.me-side { display: flex; flex-direction: column; gap: 8px; }
+.me-side .ge-side-title { margin-top: 6px; }
+.me-zones { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.me-zone { width: 100%; min-height: 34px; padding: 0 10px; display: flex; align-items: center; gap: 10px; text-align: left;
+  background: transparent; border: 1px solid transparent; border-radius: var(--radius); color: var(--text);
+  font: 500 14px/1.2 var(--font-ui); cursor: pointer; }
+.me-zone.is-done { color: var(--text-2); }
+.me-zone:hover:not(:disabled) { background: var(--surface-2); }
+.me-zone:disabled { cursor: default; opacity: 0.6; }
+.me-zone.is-on { background: var(--surface-hi); border-color: var(--gold); color: var(--text); }
+.me-zone-name { flex: 1; min-width: 0; }
+.me-zone .small { white-space: nowrap; }
+.me-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--line-input); }
+.me-dot.is-pin { background: var(--gold); border-color: var(--gold); }
+.me-dot.is-off { background: var(--line-input); }
+
+/* what to do now */
+.me-main { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.me-bar-slot { display: flex; flex-direction: column; gap: 8px; }
+.me-bar-slot:empty { display: none; }
+.me-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; min-height: 42px; color: var(--text-2); }
+.me-bar b { color: var(--text); }
+.me-bar.is-ask { padding: 8px 14px; background: var(--surface); border: 1px solid var(--gold); border-radius: var(--radius); color: var(--text); }
+.me-check { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
+.me-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--gold); }
+
+/* the map */
+.me-stage { position: relative; background: var(--surface); border-radius: var(--radius); overflow: hidden; }
+.me-stage.is-drop { outline: 2px solid var(--gold); }
+.me-img { display: block; width: 100%; height: auto; user-select: none; }
+.me-layer { position: absolute; inset: 0; display: none; overflow: hidden; touch-action: none; }
+.me-stage.has-image .me-layer { display: block; }
+.me-stage.is-placing .me-layer { cursor: crosshair; }
+.me-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; aspect-ratio: 3310 / 1534;
+  padding: 24px; text-align: center; color: var(--text-2); border: 2px dashed var(--line-strong); border-radius: var(--radius); }
+.me-empty p { margin: 0; max-width: 460px; }
+
+.me-pin { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; padding: 0; border-radius: 50%; cursor: grab;
+  background: var(--gold); border: 3px solid var(--bg); box-shadow: 0 0 0 2px var(--gold); touch-action: none; }
+.me-pin.is-on { z-index: 2; background: var(--text); box-shadow: 0 0 0 3px var(--gold-bright); }
+.me-pin:hover { z-index: 3; }
+.me-pin:active { cursor: grabbing; }
+.me-pin-name { position: absolute; left: 21px; top: 50%; transform: translateY(-50%); padding: 4px 7px; border-radius: var(--radius-s);
+  background: rgba(13, 11, 9, 0.88); color: var(--text); font: 600 12px/1 var(--font-ui); white-space: nowrap; pointer-events: none; }
+.me-pin-name.is-left { left: auto; right: 21px; }
+.me-pin-name.is-hidden { display: none; }
+.me-pin:hover .me-pin-name { display: block; }
+
+.me-frame { position: absolute; border: 2px solid var(--gold-bright); box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.62); cursor: move; touch-action: none; }
+.me-handle { position: absolute; right: -2px; bottom: -2px; width: 26px; height: 26px; background: var(--gold-bright); cursor: nwse-resize; }
+
+@media (max-width: 900px) {
+  .me-cols { grid-template-columns: 1fr; }
+  .me-main { order: -1; }
+}

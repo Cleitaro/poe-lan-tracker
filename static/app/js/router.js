@@ -6,6 +6,7 @@
 //   /guide            leveling guide: pick the player to follow (remembered)
 //   /guide/<name>     leveling guide for that player's current act
 //   /guide/edit       guide editor (?player=<name>)
+//   /map/edit         world map editor (hub started with --edit-maps)
 // Links marked data-link change view without reloading the page.
 
 export function currentRoute() {
@@ -13,6 +14,7 @@ export function currentRoute() {
   if (path === "/tv") return { view: "tv" };
   if (path === "/guide") return { view: "guide", name: null };
   if (path === "/guide/edit") return { view: "guideEdit", name: new URLSearchParams(location.search).get("player") };
+  if (path === "/map/edit") return { view: "mapEdit" };
   const g = path.match(/^\/guide\/(.+)$/);
   if (g) return { view: "guide", name: decodeURIComponent(g[1]) };
   const m = path.match(/^\/player\/(.+)$/);

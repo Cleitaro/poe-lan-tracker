@@ -22,18 +22,19 @@ On a Mac use `python3`, on Windows `py`.
 
 ```bash
 python -m pip install -r requirements.txt
-python -m unittest discover -s tests          # 106 tests, all must pass (one needs node)
+python -m unittest discover -s tests          # 118 tests, all must pass (one needs node)
 python demo.py                                # hub + 5 simulated players → http://localhost:8765
 python demo.py --poe2                         # same night in Path of Exile 2
 python hub.py                                 # real hub (port 8765, UDP beacon 8766)
 python hub.py --online                        # online mode: room key + join link; opens a Cloudflare tunnel if cloudflared is installed
 python hub.py --online --public-url URL       # online mode with your own address (Tailscale, port forwarding)
 python demo.py --online                       # demo in online mode
+python hub.py --edit-maps                     # allow the world map editor (/map/edit)
 python agent.py --game poe2                   # agent on a player PC (auto-detects the game by default)
 python tools/build_poe2_data.py               # refresh PoE 2 zone/endgame data (needs internet)
 ```
 
-Pages: `/` desktop, `/tv`, `/race` `/endgame` `/events` (phone), `/player/<name>`, `/guide`, `/guide/<player>`, `/guide/edit`.
+Pages: `/` desktop, `/tv`, `/race` `/endgame` `/events` (phone), `/player/<name>`, `/guide`, `/guide/<player>`, `/guide/edit`, `/map/edit` (hub started with `--edit-maps`).
 
 ## Architecture (where things live)
 
@@ -48,6 +49,7 @@ Pages: `/` desktop, `/tv`, `/race` `/endgame` `/events` (phone), `/player/<name>
 | Settings | `settings.py` (defaults + validation; `game`, `tv`, `takeover`, `clock`, `sounds`) |
 | Sounds | `sounds.py` (event catalogue, which event plays which sound, library in `sounds/`), `static/sounds/` built-ins (`tools/build_sounds.py`); on screens other than the TV: `static/app/js/screen-sound.js`, `tabs.js` (one tab per browser plays), `ui/sound-control.js`; a player's own: `Hub.player_sounds`, `sounds.pick(own=)`, `ui/player-sounds.js` |
 | Leveling guide | `guides.py` (builds per player with a `game`, pictures in `guides/`, export/import .zip) |
+| World map | `worldmap.py` (pictures, zone pins, framing in `static/maps/`, committed), `views/map-edit.js`; the `/map` page is next (`CONTEXT.md` §7h) |
 | Front end | `static/app/js/` — `store.js` (state, actions), `model.js` (derived data: `actList()`, `actShort()`, `endAct()`, `otherGame()`…), `router.js`, `views/` (desktop, player, phone, tv, guide, guide-edit), `tv/scenes.js`, `ui/` (dom `patch()`, settings dialog, icons), `audio.js`; CSS in `static/app/css/` (design tokens in `tokens.css`) |
 | Simulation | `simulator.py` (fake `Client.txt`, `--game`), `demo.py` |
 
