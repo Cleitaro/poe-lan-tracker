@@ -223,5 +223,13 @@ export const actions = {
     guidesReply(await upload(`/api/guides/b/${encodeURIComponent(bid)}/pictures`, file, { act, caption },
       "That picture is bigger than 5 MB: the limit.")),
   importGuide: async (owner, file) => guidesReply(await upload("/api/guides/import", file, { owner }, "That file is bigger than 60 MB.")),
+  /** World maps (static/maps/): pictures, pins and framing. Changes need a hub with --edit-maps. */
+  getMaps: async () => {
+    const res = await fetch("/api/maps", { cache: "no-store" });
+    if (!res.ok) throw new Error(await res.text());
+    return res.json();
+  },
+  updateMap: (game, act, body) => post(`/api/maps/${game}/${act}`, body),
+  setMapImage: (game, act, file) => upload(`/api/maps/${game}/${act}/image`, file, {}, "That picture is bigger than 5 MB: the limit."),
   exportHref: (bid) => `/api/guides/b/${encodeURIComponent(bid)}/export`,
 };

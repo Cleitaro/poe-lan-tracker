@@ -30,6 +30,7 @@ import guides as guides_mod
 import settings as settings_mod
 import sounds as sounds_mod
 import tunnel as tunnel_mod
+import worldmap as worldmap_mod
 from moments import MAX_MOMENT_AGE, RaceRules
 
 BEACON_PORT = 8766
@@ -76,11 +77,12 @@ def all_ips() -> list[str]:
 
 class Hub:
     def __init__(self, port: int, state_file: Path, sounds_dir: Path | None = None,
-                 guides_dir: Path | None = None):
+                 guides_dir: Path | None = None, maps_dir: Path | None = None, edit_maps: bool = False):
         self.port = port
         self.state_file = state_file
         self.library = sounds_mod.Library(sounds_dir or state_file.parent / "sounds")
         self.guides = guides_mod.Guides(guides_dir or state_file.parent / "guides")
+        self.maps = worldmap_mod.WorldMaps(maps_dir or BASE / "static" / "maps", edit_maps)
         self.players: dict[str, dict] = {}   # player name -> record
         self.events: list[dict] = []
         # mode auto: the clock starts when the first player enters Act 1 (after `since`);
@@ -782,6 +784,40 @@ class Hub:
         # Names are content hashes: the file behind a name never changes.
         return web.FileResponse(path, headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
+    # ---------------------------------------------------------------- world maps
+    def _maps_editable(self) -> None:
+        if not self.maps.edit:
+            raise web.HTTPForbidden(text="The map editor is off: start the hub with --edit-maps.")
+
+    async def _map_call(self, fn, *args) -> web.Response:
+        try:
+            fn(*args)
+        except KeyError:
+            raise web.HTTPNotFound(text="No such act.")
+        except ValueError as e:
+            raise web.HTTPBadRequest(text=str(e))
+        return web.json_response(self.maps.listing())
+
+    async def api_maps_get(self, _request: web.Request) -> web.Response:
+        return web.json_response(self.maps.listing())
+
+    async def api_map_update(self, request: web.Request) -> web.Response:
+        """{pins?: {zone: [x, y] | "off" | null}, crop?: [x, y, w] | null}: see WorldMaps.update."""
+        self._maps_editable()
+        try:
+            body = await request.json()
+        except ValueError:
+            body = None
+        if not isinstance(body, dict):
+            raise web.HTTPBadRequest(text="expected a JSON object")
+        return await self._map_call(self.maps.update, request.match_info["game"], request.match_info["act"], body)
+
+    async def api_map_image(self, request: web.Request) -> web.Response:
+        """multipart: file (JPEG). The act's picture."""
+        self._maps_editable()
+        data, _ = await self._read_upload(request, worldmap_mod.MAX_FILE, "That picture is bigger than 5 MB: the limit.")
+        return await self._map_call(self.maps.set_image, request.match_info["game"], request.match_info["act"], data)
+
     async def api_state(self, _request: web.Request) -> web.Response:
         return web.json_response(self.full_payload())
 
@@ -833,6 +869,7 @@ def make_app(hub: Hub) -> web.Application:
         web.get("/player/{name}", hub.index),
         web.get("/guide", hub.index),
         web.get("/guide/{name}", hub.index),
+        web.get("/map/edit", hub.index),
         web.get("/ws/agent", hub.ws_agent),
         web.get("/ws/view", hub.ws_view),
         web.get("/api/state", hub.api_state),
@@ -857,6 +894,9 @@ def make_app(hub: Hub) -> web.Application:
         web.post("/api/guides/b/{bid}/pictures", hub.api_guide_picture),
         web.get("/api/guides/b/{bid}/export", hub.api_guide_export),
         web.get("/guides/img/{name}", hub.guide_image),
+        web.get("/api/maps", hub.api_maps_get),
+        web.post("/api/maps/{game}/{act}", hub.api_map_update),
+        web.post("/api/maps/{game}/{act}/image", hub.api_map_image),
         web.static("/static", BASE / "static"),
     ])
     return app
@@ -872,6 +912,8 @@ def main() -> None:
                     help="folder for uploaded TV sounds (kept when you update the tracker)")
     ap.add_argument("--guides", default=str(BASE / "guides"),
                     help="folder for the leveling guides (copy it to take your guides along)")
+    ap.add_argument("--edit-maps", action="store_true",
+                    help="allow the world map editor (/map/edit), which changes static/maps/")
     ap.add_argument("--online", action="store_true",
                     help="online mode: players on other networks can join; everything needs the room key")
     ap.add_argument("--public-url", metavar="URL",
@@ -884,7 +926,8 @@ def main() -> None:
     if (args.public_url or args.new_key) and not args.online:
         ap.error("--public-url and --new-key go with --online")
 
-    hub = Hub(args.port, Path(args.state), Path(args.sounds), Path(args.guides))
+    hub = Hub(args.port, Path(args.state), Path(args.sounds), Path(args.guides),
+              edit_maps=args.edit_maps)
     if args.online:
         hub.go_online(args.public_url, args.new_key)
     app = make_app(hub)
@@ -944,7 +987,10 @@ def main() -> None:
                   + "\n  (if the first address doesn't work from another PC, try these)")
     print(f"  State file: {args.state}")
     print(f"  Sounds folder: {args.sounds}")
-    print(f"  Guides folder: {args.guides}   (leveling guide: {lan}/guide)\n", flush=True)
+    print(f"  Guides folder: {args.guides}   (leveling guide: {lan}/guide)")
+    if args.edit_maps:
+        print(f"  Map editor: {lan}/map/edit   (changes static/maps/)")
+    print(flush=True)
     web.run_app(app, port=args.port, print=None)
 
 
