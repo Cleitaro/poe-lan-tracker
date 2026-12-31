@@ -78,3 +78,14 @@ export function placeLabels(labels, r, { w, h }, icons = [], icon = 0) {
     return { x: best.x, y: best.y };
   });
 }
+
+/**
+ * The TV's Map scene goes through the acts once. The act to show after `elapsed` seconds on
+ * `act` (null: the scene starts): {act, next: it changed, done: every act was shown}.
+ */
+export function passStep(acts, act, elapsed, sec) {
+  if (act == null) return { act: acts[0], next: true };
+  if (acts.includes(act) && elapsed < sec) return { act };
+  const next = acts.find((a) => a > act);
+  return next ? { act: next, next: true } : { act, done: true };
+}

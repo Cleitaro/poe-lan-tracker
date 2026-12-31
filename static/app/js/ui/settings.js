@@ -12,14 +12,15 @@ import { SAMPLE, lib, soundById, durations, soundOptions, eventGroups, uploadSou
 
 const SCENES = {
   race: { name: "The Race", desc: "Campaign lanes for every player" },
+  map: { name: "World map", desc: "Where everyone is in the campaign (Path of Exile 2 only)" },
   endgame: { name: "Endgame", desc: "One card per player who is mapping" },
   night: { name: "The Night so far", desc: "Act splits and tonight’s records" },
 };
 const DEFAULTS = {
-  tv: { scenes: [{ id: "race", on: true, sec: 40 }, { id: "endgame", on: true, sec: 30 }, { id: "night", on: true, sec: 20 }], skip_empty: true },
+  tv: { scenes: [{ id: "race", on: true, sec: 40 }, { id: "map", on: true, sec: 20 }, { id: "endgame", on: true, sec: 30 }, { id: "night", on: true, sec: 20 }], skip_empty: true },
   takeover: { sec: 10, boss_start: true, boss_death: true, map_death: true, map_death_tier: 14, act_first: true, levels_on: true, levels: [90, 95, 100], campaign_done: true, every_death: false },
   ticker: { count: 3 },
-  map: { sec: 20 },
+  map: { sec: 20, notices: true },
   clock: { mode: "shared", pause_away: true, silence_min: 20 },
 };
 const SOUND_DEFAULTS = { quiet: false, cooldown: 3, map_tier: 16, events: {} };
@@ -34,9 +35,11 @@ let fileInput = null;
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
 function loop() {
-  const s = draft.tv.scenes.filter((x) => x.on).reduce((a, x) => a + (Number(x.sec) || 0), 0);
+  const on = draft.tv.scenes.filter((x) => x.on);
+  const s = on.filter((x) => x.id !== "map").reduce((a, x) => a + (Number(x.sec) || 0), 0);
   const m = Math.floor(s / 60), r = s % 60;
-  return m ? `${m} min${r ? ` ${r} s` : ""}` : `${r} s`;
+  const more = draft.game === "poe2" && on.some((x) => x.id === "map") ? ` + ${draft.map.sec} s per act on the map` : "";
+  return (m ? `${m} min${r ? ` ${r} s` : ""}` : `${r} s`) + more;
 }
 
 function check(key, label, help = "") {
@@ -54,8 +57,8 @@ function body() {
         aria-label="Move ${meta.name}: arrow keys move it up or down">${icon("grip", 18)}</button>
       <input type="checkbox" id="sc-${s.id}" data-bind="scene.on" data-index="${i}" ${s.on ? "checked" : ""} data-key="on:${s.id}">
       <label for="sc-${s.id}" class="scene-text"><span class="scene-name">${meta.name}</span><span class="muted small">${meta.desc}</span></label>
-      <label class="scene-sec muted"><input type="number" min="5" max="600" step="5" value="${s.sec}"
-        data-bind="scene.sec" data-index="${i}" data-key="sec:${s.id}" aria-label="${meta.name} duration in seconds"> seconds</label>
+      ${s.id === "map" ? `<span class="scene-sec muted small">${draft.map.sec} seconds per act</span>` : `<label class="scene-sec muted"><input type="number" min="5" max="600" step="5" value="${s.sec}"
+        data-bind="scene.sec" data-index="${i}" data-key="sec:${s.id}" aria-label="${meta.name} duration in seconds"> seconds</label>`}
     </div>`;
   }).join("");
   return `
@@ -128,6 +131,10 @@ function tvBody(scenes) {
       <label class="inline-field">Show each act for
         <input type="number" min="5" max="600" step="5" value="${draft.map.sec}" data-bind="map.sec" data-key="map:sec"> seconds
         <span class="muted small">(only acts with an online player; Path of Exile 2)</span></label>
+      <label class="check-row">
+        <input type="checkbox" data-bind="map.notices" ${draft.map.notices ? "checked" : ""} data-key="map:notices">
+        <span><b>Show events on the map</b><br><span class="muted small">Deaths, finished acts, records, boss fights, milestone levels and finished campaigns, as a banner above the map. On the TV’s World map scene they replace the takeovers, with the same sounds.</span></span>
+      </label>
     </section>
 
     <section aria-labelledby="s-race" class="set-section">
@@ -289,6 +296,7 @@ function bind(el) {
   else if (b === "tv.skip_empty") draft.tv.skip_empty = el.checked;
   else if (b === "ticker.count") draft.ticker.count = Math.max(0, Math.min(5, num() || 0));
   else if (b === "map.sec") draft.map.sec = Math.max(5, Math.min(600, num() || 20));
+  else if (b === "map.notices") draft.map.notices = el.checked;
   else if (b === "raceAuto") ui.raceAuto = el.checked;
   else if (b === "game") { draft.game = el.value; draw(); }
   else if (b === "clock.mode") {

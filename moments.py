@@ -1,5 +1,5 @@
 """What deserves attention: event highlights, "first to Act N", partied players reaching
-an act together, and full-screen TV takeovers ("moments").
+an act together, full-screen TV takeovers ("moments") and the world map's banners ("notices").
 
 Decided once, on the hub, so every screen shows the same thing.
 """
@@ -56,6 +56,9 @@ class RaceRules:
           new_event       the event to append to the feed (None when merged into another)
           replaced_event  an existing feed event that changed (merged), to re-send
           moments         takeovers to show (a moment with an id seen before is an update)
+
+        An event with "notice": True also gets a banner on the world map. That doesn't depend
+        on the takeover switches: every death and finished act has one.
         """
         now = now or time.time()
         game = game or games.get(None)
@@ -65,6 +68,11 @@ class RaceRules:
         st = rec.get("state") or {}
         moments: list[dict] = []
         kind = ev.get("kind")
+        if fresh and settings["map"]["notices"] and (
+                kind in ("death", "boss")
+                or kind == "act" and int(ev.get("act", 0)) > 1
+                or kind == "level" and int(ev.get("level", 0)) in tk["levels"]):
+            ev["notice"] = True
 
         if kind == "act":
             act = int(ev.get("act", 0))          # the act just ENTERED
@@ -101,6 +109,8 @@ class RaceRules:
                     beat = best is not None
                     ev.update(fastest=True, record=beat, highlight=True, t=own,
                               text=f"set the fastest time on {label}" if beat else f"set the first time on {label}")
+                    if beat:
+                        ev.update(prev=best[0], prev_t=best[1])
                     if fresh and tk["act_first"]:
                         moments.append(self._moment(
                             "act_fastest", ev, [name], f"{'NEW ' if beat else ''}FASTEST TO FINISH {upper}",

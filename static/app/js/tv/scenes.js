@@ -1,4 +1,4 @@
-// TV scenes (HTML for the 1920×1080 stage): The Race, Endgame, The Night so far, the
+// TV scenes (HTML for the 1920×1080 stage): The Race, the World map, Endgame, The Night so far, the
 // "Latest" ticker, and the full-screen takeover moments. Designs: "TV v2" on the canvas.
 // Every scene must fit 1920×1080 with 1–6 players: density adapts to the player count.
 
@@ -7,16 +7,17 @@ import { esc, clockTime, dur, ordinal } from "../format.js";
 import { live, playerClock } from "../live.js";
 import { sigilSvg } from "../sigils.js";
 import {
-  inEndgame, gapText, splitText, timeSplit, joinNames, placeOf, clockMode, actList, actShort, actLabel, endAct, otherGame,
+  inEndgame, gapText, splitText, timeSplit, joinNames, placeOf, clockMode, actList, actShort, actLabel, endAct, otherGame, hasWorldMap,
 } from "../model.js";
 import { icon, eventIcon } from "../ui/icons.js";
+import { showing, racers, MAP_SHELL } from "../world-map.js";
 
 // From the race's game: A1..A10 (PoE 1) or A1..A6 (PoE 2).
 const laneLabels = () => [...actList().map(actShort), "END"];   // race lanes
 const splitLabels = () => actList().map(actShort);               // act finished
 
-export const SCENE_TITLES = { race: "The Race", endgame: "Endgame", night: "The Night so far" };
-export const SCENE_SHORT = { race: "Race", endgame: "Endgame", night: "The Night" };
+export const SCENE_TITLES = { race: "The Race", map: "World map", endgame: "Endgame", night: "The Night so far" };
+export const SCENE_SHORT = { race: "Race", map: "Map", endgame: "Endgame", night: "The Night" };
 
 /** Players in race order (rank from the hub's summary), then anyone not ranked yet. */
 function ranked() {
@@ -27,31 +28,43 @@ function ranked() {
   });
 }
 
+/** The scenes this race can have: the maps are Path of Exile 2's. */
+export const sceneExists = (id) => id !== "map" || hasWorldMap();
+
 /** Is there anything to show in this scene? (for "skip a scene nobody is in") */
 export function sceneHasContent(id) {
   const list = playerList();
   if (!list.length) return id === "race";
+  if (id === "map") return showing(racers()).why === "live";
   if (id === "endgame") return list.some(inEndgame);
   if (id === "night") return Object.values(state.summary.acts || {}).some((row) => Object.keys(row).length);
   return true;
 }
 
 // ------------------------------------------------------------------ header & ticker
-export function header(title, nav) {
+function sceneNav(nav) {
+  return `<nav class="tv-nav" aria-label="TV scenes">
+      ${nav.map((s) => `
+      <div class="tv-nav-item ${s.current ? "is-current" : ""}">
+        <span>${esc(SCENE_SHORT[s.id])}</span>
+        <div class="tv-nav-track"><div class="tv-nav-fill" data-scene="${s.id}" style="width:0%"></div></div>
+      </div>`).join("")}
+    </nav>`;
+}
+
+function clock() {
   const start = state.race.effective_start;
+  return `<div class="tv-clock"><span class="tv-label">${clockMode() === "personal" ? "SESSION" : "RACE TIME"}</span>
+      <span class="tv-clock-value">${start ? live(start) : "—"}</span></div>`;
+}
+
+export function header(title, nav) {
   return `
   <header class="tv-header">
     <div class="tv-titles"><div class="tv-brand">EXILE LAN</div><h1 class="tv-title">${esc(title)}</h1></div>
     <div class="tv-spacer"></div>
-    <nav class="tv-nav" aria-label="TV scenes">
-      ${nav.map((s) => `
-      <div class="tv-nav-item ${s.current ? "is-current" : ""}">
-        <span>${esc(SCENE_SHORT[s.id])}</span>
-        <div class="tv-nav-track"><div class="tv-nav-fill" data-scene="${s.id}" style="width:${s.current ? "0" : "0"}%"></div></div>
-      </div>`).join("")}
-    </nav>
-    <div class="tv-clock"><span class="tv-label">${clockMode() === "personal" ? "SESSION" : "RACE TIME"}</span>
-      <span class="tv-clock-value">${start ? live(start) : "—"}</span></div>
+    ${sceneNav(nav)}
+    ${clock()}
   </header>`;
 }
 
@@ -75,6 +88,19 @@ export function ticker(count) {
       </div>`).join("") || '<span class="muted">Deaths, boss fights and records will show up here.</span>'}
     </div>
   </footer>`;
+}
+
+// ------------------------------------------------------------------ World map
+/** The whole screen, header and players included; tv.js fills it (see world-map.js). A banner
+ *  takes the place of the scene names. */
+export function map(nav) {
+  return `
+  <div class="mp-page mp-tv">
+    <header class="mp-top"><h1 class="mp-title" data-slot="title"></h1><span class="mp-note" data-slot="note"></span>
+      <div class="mp-tv-nav">${sceneNav(nav)}</div><div class="mp-news-slot" data-slot="notice"></div>${clock()}</header>
+    ${MAP_SHELL}
+    <div class="mp-strip" data-slot="strip"></div>
+  </div>`;
 }
 
 // ------------------------------------------------------------------ The Race

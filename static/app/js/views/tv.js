@@ -4,6 +4,9 @@
 // moment from the hub pauses the rotation, fills the screen for its duration, then the
 // rotation resumes where it left off. Moments arriving together are queued.
 //
+// The Map scene goes once through the acts with players, and shows events as banners
+// instead of takeovers, with the same sounds.
+//
 // Sounds: always played here (other screens can, see screen-sound.js). A sound that came with a takeover
 // plays when that takeover appears; any other sound plays as soon as it arrives.
 
@@ -11,12 +14,18 @@ import { state, onSound } from "../store.js";
 import { play, unlocked, audioPrefs, setPrefs, onAudioChange } from "../audio.js";
 import { patch } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
+import { actLabel } from "../model.js";
+import { passStep } from "../map-layout.js";
+import {
+  loadMaps, preload, mapSec, racers, showing, mapNote, notices, listen, bannersOn, drawNotice, strip, drawMap,
+} from "../world-map.js";
 import * as S from "../tv/scenes.js";
 
 const W = 1920, H = 1080;
-const DEFAULT_SCENES = [{ id: "race", on: true, sec: 40 }, { id: "endgame", on: true, sec: 30 }, { id: "night", on: true, sec: 20 }];
+const DEFAULT_SCENES = [{ id: "race", on: true, sec: 40 }, { id: "map", on: true, sec: 20 }, { id: "endgame", on: true, sec: 30 }, { id: "night", on: true, sec: 20 }];
 const MOMENT_MAX_AGE_MS = 3 * 60 * 1000;   // a moment still queued after this is dropped
 const MAX_QUEUE = 3;                        // more waiting than this: the least important are dropped
+const MAP_HOLD_MS = 15000;                  // the Map scene waits this long for its last banners
 const EXTEND_MS = 5000;                     // a follow-up about the moment on screen keeps it ≥ this long
 // Bigger = shown first when several are waiting.
 const PRIORITY = { campaign_done: 5, act_first: 4, act_fastest: 4, level: 3, boss_start: 2, boss_death: 2, map_death: 1, death: 0 };
@@ -29,6 +38,9 @@ const sched = {
   startedAt: 0,         // ms when the current scene started (shifted while paused)
   takeover: null,       // {id, until, total}
   pausedAt: 0,
+  act: null, actAt: 0,  // Map scene: the act on screen, since when
+  mapDone: 0,           // ...ms when every act was shown (0 = not yet)
+  mapDrawn: "",         // ...what was last drawn: second, act, banner
   shown: new Set(),     // moment ids already shown
   timer: null,
 };
@@ -94,25 +106,56 @@ function toggleFullscreen() {
 // ------------------------------------------------------------------ rotation
 function rotation() {
   const cfg = state.settings?.tv || { scenes: DEFAULT_SCENES, skip_empty: true };
-  let scenes = cfg.scenes.filter((s) => s.on);
+  let scenes = cfg.scenes.filter((s) => s.on && S.sceneExists(s.id));
   if (cfg.skip_empty) scenes = scenes.filter((s) => S.sceneHasContent(s.id));
   return scenes.length ? scenes : [{ id: "race", on: true, sec: 30 }];
+}
+
+function enter(id) {
+  Object.assign(sched, { scene: id, startedAt: performance.now(), act: null, mapDone: 0, mapDrawn: "" });
+  notices.clear();
 }
 
 function current(scenes) {
   let s = scenes.find((x) => x.id === sched.scene);
   if (!s) {                                   // scene switched off or now empty: next one
     s = scenes[0];
-    sched.scene = s.id;
-    sched.startedAt = performance.now();
+    enter(s.id);
   }
   return s;
 }
 
 function advance(scenes) {
   const i = scenes.findIndex((x) => x.id === sched.scene);
-  sched.scene = scenes[(i + 1) % scenes.length].id;
-  sched.startedAt = performance.now();
+  enter(scenes[(i + 1) % scenes.length].id);
+}
+
+/** How far through the current scene (0..1). */
+function progress(s, t) {
+  if (s.id !== "map") return (t - sched.startedAt) / (s.sec * 1000);
+  const { acts } = showing(racers());
+  return (acts.filter((a) => a < sched.act).length + Math.min(1, (t - sched.actAt) / 1000 / mapSec())) / acts.length;
+}
+
+/** The Map scene's turn: next act, banners. Returns true when the scene is over. */
+function mapTick(t) {
+  const { acts } = showing(racers());
+  const step = passStep(acts, sched.act, (t - sched.actAt) / 1000, mapSec());
+  if (step.next) Object.assign(sched, { act: step.act, actAt: t, mapDone: 0 });
+  preload(acts.find((a) => a > sched.act) ?? acts[0]);
+  const news = notices.tick(t);
+  if (step.done) {                            // let the last banners finish
+    sched.mapDone ||= t;
+    if (!notices.busy || t - sched.mapDone >= MAP_HOLD_MS) return true;
+  }
+  const what = `${Math.floor(t / 1000)}|${sched.act}|${news?.id}`;
+  if (what !== sched.mapDrawn) { sched.mapDrawn = what; draw(); }
+  return false;
+}
+
+function drawFill(s) {
+  const fill = document.querySelector(`.tv-nav-fill[data-scene="${s.id}"]`);
+  if (fill) fill.style.width = `${Math.min(100, 100 * progress(s, performance.now())).toFixed(1)}%`;
 }
 
 /** Waiting moments, newest per topic, most important first (at most MAX_QUEUE). */
@@ -148,12 +191,17 @@ function tick() {
     }
     if (t >= sched.takeover.until) {
       sched.startedAt += t - sched.pausedAt;  // resume where the rotation stopped
+      sched.actAt += t - sched.pausedAt;
       sched.takeover = null;
       draw();
     } else {
       drawTakeoverFooter();
     }
     return;
+  }
+  const onMap = current(scenes).id === "map";
+  if (onMap && bannersOn()) {                 // banners instead of takeovers, same sounds
+    for (const m of state.moments) if (!sched.shown.has(m.id)) { sched.shown.add(m.id); soundFor(m); }
   }
   const m = queue()[0];
   if (m) {
@@ -166,13 +214,12 @@ function tick() {
     return;
   }
   const s = current(scenes);
-  if (t - sched.startedAt >= s.sec * 1000) {
+  if (onMap ? mapTick(t) : t - sched.startedAt >= s.sec * 1000) {
     advance(scenes);
     draw();
     return;
   }
-  const fill = document.querySelector(`.tv-nav-fill[data-scene="${s.id}"]`);
-  if (fill) fill.style.width = `${Math.min(100, (100 * (t - sched.startedAt)) / (s.sec * 1000)).toFixed(1)}%`;
+  drawFill(s);
 }
 
 // ------------------------------------------------------------------ drawing
@@ -197,6 +244,7 @@ function draw() {
       const left = (sched.takeover.until - performance.now()) / 1000;
       const parts = S.moment(m, left, sched.takeover.total / 1000, S.SCENE_TITLES[current(rotation()).id]);
       stage.classList.add("is-moment");
+      stage.classList.remove("is-map");
       stage.style.setProperty("--mc", state.players[m.players?.[0]]?.color || "#d8a94a");
       patch(regions.header, parts.header);
       patch(regions.main, parts.main);
@@ -208,11 +256,33 @@ function draw() {
   stage.classList.remove("is-moment");
   const scenes = rotation();
   const s = current(scenes);
-  patch(regions.header, S.header(S.SCENE_TITLES[s.id], scenes.map((x) => ({ id: x.id, current: x.id === s.id }))));
+  stage.classList.toggle("is-map", s.id === "map");
+  const nav = scenes.map((x) => ({ id: x.id, current: x.id === s.id }));
+  if (s.id === "map") {
+    drawMapScene(nav);
+    drawFill(s);
+    return;
+  }
+  patch(regions.header, S.header(S.SCENE_TITLES[s.id], nav));
   patch(regions.main, S[s.id]());
   patch(regions.footer, S.ticker(state.settings?.ticker?.count ?? 3));
-  const fill = document.querySelector(`.tv-nav-fill[data-scene="${s.id}"]`);
-  if (fill) fill.style.width = `${Math.min(100, (100 * (performance.now() - sched.startedAt)) / (s.sec * 1000)).toFixed(1)}%`;
+  drawFill(s);
+}
+
+/** The Map scene fills the stage: its own slim header, the map, the players. */
+function drawMapScene(nav) {
+  const players = racers(), show = showing(players), main = regions.main;
+  if (sched.act == null) Object.assign(sched, { act: show.acts[0], actAt: performance.now() });
+  patch(regions.header, "");
+  patch(regions.footer, "");
+  patch(main, S.map(nav));
+  const slot = (n) => main.querySelector(`[data-slot="${n}"]`), news = notices.current;
+  slot("title").textContent = actLabel(sched.act);
+  slot("note").textContent = news ? "" : mapNote(sched.act, show.why);
+  drawNotice(slot("notice"), news);
+  main.firstElementChild.classList.toggle("has-news", !!news);
+  patch(slot("strip"), strip(players, sched.act, false));
+  drawMap(main.querySelector(".mp-map"), sched.act, players);
 }
 
 export function render(root) {
@@ -241,6 +311,7 @@ export function render(root) {
     if (!wired) {
       wired = true;
       onAudioChange(drawAudio);
+      listen(() => root.dataset.view === "tv" && sched.scene === "map" && !sched.takeover);
       onSound((snd) => { if (root.dataset.view === "tv" && !quiet()) play(snd); });
     }
     root.querySelector(".tv-viewport").addEventListener("click", () => {
@@ -250,8 +321,8 @@ export function render(root) {
     setTimeout(() => root.querySelector(".tv-fs-hint")?.classList.add("is-hidden"), 6000);
     addEventListener("pointermove", wakeCursor);
     wakeCursor();
-    sched.scene = null;
-    sched.startedAt = performance.now();
+    enter(null);
+    loadMaps();
     // Moments that came before the TV opened aren't replayed.
     for (const m of state.moments) { sched.shown.add(m.id); sounded.add(m.id); }
     clearInterval(sched.timer);
