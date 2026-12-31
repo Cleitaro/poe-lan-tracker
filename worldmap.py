@@ -160,6 +160,55 @@ class WorldMaps:
             "maps": self.maps[g],
         } for g in GAMES for zones in (self.zones(g),)}}
 
+    # ------------------------------------------------------------------ where the players are
+    def _pin(self, game: str, z: dict) -> tuple[int, str] | None:
+        """(act, zone id) of the pin for this zone, or None if it isn't on a map."""
+        for act, m in self.maps[game].items():
+            if z["id"] in m["pins"]:
+                return int(act), z["id"]
+        if z.get("kind") in ("campaign", "town") and z.get("index", -1) >= 0:     # another layout of a pinned zone
+            pins = self.maps[game].get(str(z["act"]), {}).get("pins", {})
+            for other in games.get(game).zones.values():
+                if other["act"] == z["act"] and other["index"] == z["index"] and other["id"] in pins:
+                    return z["act"], other["id"]
+        return None
+
+    def _town(self, game: str, act: int) -> str | None:
+        pins = self.maps[game].get(str(act), {}).get("pins", {})
+        return next((z["id"] for z in games.get(game).zones.values()
+                     if z["act"] == act and z["town"] and z["id"] in pins), None)
+
+    def place(self, rec: dict) -> None:
+        """Keep rec["map"], the player's place on the world map, up to date:
+
+            {"act": 2, "zone": "G2_1", "here": True, "end": False}
+
+        zone: the pin to show them at (None: nowhere known). here: False = they are somewhere
+        that isn't on the map (hideout, trial, league area...), so this is where they were last;
+        not known yet = the town of their furthest act. end: beyond the campaign, not on a map.
+        Saved with the player, so a restart doesn't forget it.
+        """
+        st = rec.get("state") or {}
+        game, z = st.get("game") or "poe1", st.get("zone")
+        if game not in self.maps:
+            rec["map"] = None
+            return
+        if not z:
+            rec.setdefault("map", None)
+            return
+        g, reached = games.get(game), st.get("act_reached") or {}
+        old = rec.get("map") if reached else None                  # nothing reached: a new character
+        campaign = z.get("kind") in ("campaign", "town") and 1 <= z.get("act", 0) <= g.acts
+        end = not campaign and (str(g.end) in reached or (z.get("kind") == "town" and z.get("act") == g.end))
+        pin = None if end else self._pin(game, z)
+        if pin:
+            rec["map"] = {"act": pin[0], "zone": pin[1], "here": True, "end": False}
+            return
+        act = z["act"] if campaign else (old or {}).get("act") or max(
+            (int(a) for a in reached if int(a) <= g.acts), default=1)
+        zone = old["zone"] if old and old["act"] == act and old["zone"] else self._town(game, act)
+        rec["map"] = {"act": act, "zone": zone, "here": False, "end": end}
+
     # ------------------------------------------------------------------ changes (editor)
     def _act(self, game: str, act: str) -> dict:
         """The act's map, made empty if needed. KeyError: no such game or act."""

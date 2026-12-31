@@ -179,3 +179,6 @@ body.view-phone { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
   .dialog.settings .dlg-foot .small { flex-basis: 100%; }
 }
 @keyframes sheet-up { from { transform: translateY(40px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+
+/* link to the world map, on the Players tab */
+.m-maplink { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 4px; color: var(--gold); font-weight: 600; text-decoration: none; }

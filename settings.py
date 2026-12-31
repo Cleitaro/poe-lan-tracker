@@ -40,6 +40,7 @@ DEFAULTS: dict = {
         "every_death": False,        # noisy in the campaign
     },
     "ticker": {"count": 3},          # highlights at the bottom of the TV; 0 hides it
+    "map": {"sec": 20},              # world map: how long each act stays before the next one
     "clock": {
         # shared:   one race clock for everyone (splits = time since race start)
         # personal: each player's own clock, from their new character's Twilight Strand
@@ -109,5 +110,7 @@ def clean(raw: dict | None, known_sounds: set[str] | None = None) -> dict:
 
     tick = raw.get("ticker") if isinstance(raw.get("ticker"), dict) else {}
     out["ticker"]["count"] = _int(tick.get("count"), 0, 5, DEFAULTS["ticker"]["count"])
+    wm = raw.get("map") if isinstance(raw.get("map"), dict) else {}
+    out["map"]["sec"] = _int(wm.get("sec"), 5, 600, DEFAULTS["map"]["sec"])
     out["sounds"] = sounds_mod.clean(raw.get("sounds"), known_sounds)
     return out

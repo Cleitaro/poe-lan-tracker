@@ -19,6 +19,7 @@ const DEFAULTS = {
   tv: { scenes: [{ id: "race", on: true, sec: 40 }, { id: "endgame", on: true, sec: 30 }, { id: "night", on: true, sec: 20 }], skip_empty: true },
   takeover: { sec: 10, boss_start: true, boss_death: true, map_death: true, map_death_tier: 14, act_first: true, levels_on: true, levels: [90, 95, 100], campaign_done: true, every_death: false },
   ticker: { count: 3 },
+  map: { sec: 20 },
   clock: { mode: "shared", pause_away: true, silence_min: 20 },
 };
 const SOUND_DEFAULTS = { quiet: false, cooldown: 3, map_tier: 16, events: {} };
@@ -120,6 +121,13 @@ function tvBody(scenes) {
       <label class="inline-field">Show the last
         <input type="number" min="0" max="5" value="${draft.ticker.count}" data-bind="ticker.count" data-key="tick"> highlights at the bottom of the TV
         <span class="muted small">(0 hides it)</span></label>
+    </section>
+
+    <section aria-labelledby="s-map" class="set-section">
+      <h3 id="s-map" class="set-title">World map</h3>
+      <label class="inline-field">Show each act for
+        <input type="number" min="5" max="600" step="5" value="${draft.map.sec}" data-bind="map.sec" data-key="map:sec"> seconds
+        <span class="muted small">(only acts with an online player; Path of Exile 2)</span></label>
     </section>
 
     <section aria-labelledby="s-race" class="set-section">
@@ -280,6 +288,7 @@ function bind(el) {
   else if (b === "scene.sec") draft.tv.scenes[i].sec = Math.max(5, Math.min(600, num() || 30));
   else if (b === "tv.skip_empty") draft.tv.skip_empty = el.checked;
   else if (b === "ticker.count") draft.ticker.count = Math.max(0, Math.min(5, num() || 0));
+  else if (b === "map.sec") draft.map.sec = Math.max(5, Math.min(600, num() || 20));
   else if (b === "raceAuto") ui.raceAuto = el.checked;
   else if (b === "game") { draft.game = el.value; draw(); }
   else if (b === "clock.mode") {

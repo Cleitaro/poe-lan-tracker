@@ -125,6 +125,7 @@ class Hub:
             for name, p in self.players.items():
                 if "sigil" not in p or "slot" not in p:   # state saved by an older version
                     p.update(identity(self._free_slot(exclude=name)))
+                self.maps.place(p)
         except Exception as e:  # noqa: BLE001
             log.warning("could not load %s: %s", self.state_file, e)
 
@@ -387,6 +388,8 @@ class Hub:
                 seconds + 0.01, lambda: asyncio.ensure_future(self.push_players([])))
 
     async def push_players(self, names: list[str] | None = None) -> None:
+        for p in self.players.values():
+            self.maps.place(p)
         together = self._together()
         if names is not None:
             for n in await self.resolve_characters():
@@ -461,7 +464,7 @@ class Hub:
         ev = {**raw, "color": rec["color"], "sigil": rec["sigil"]}
         ev["ts"] = ev.get("ts", time.time()) + skew
         if ev.get("kind") == "reset":
-            rec["furthest"] = None
+            rec["furthest"] = rec["map"] = None
         partners = {o for o, ts in (rec.get("seen_with") or {}).items()
                     if time.time() - ts < PARTNER_MEMORY} | set(rec.get("together") or [])
         since = self.ignore_before() or 0
@@ -869,6 +872,7 @@ def make_app(hub: Hub) -> web.Application:
         web.get("/player/{name}", hub.index),
         web.get("/guide", hub.index),
         web.get("/guide/{name}", hub.index),
+        web.get("/map", hub.index),
         web.get("/map/edit", hub.index),
         web.get("/ws/agent", hub.ws_agent),
         web.get("/ws/view", hub.ws_view),

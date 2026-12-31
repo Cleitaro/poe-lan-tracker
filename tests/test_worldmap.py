@@ -137,6 +137,71 @@ class StoreTest(unittest.TestCase):
                 self.assertLessEqual({*m["pins"], *m["off"]}, known)
 
 
+class PlaceTest(unittest.TestCase):
+    """Where a player is on the map (rec["map"]), from their state."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.maps = worldmap.WorldMaps(Path(self.tmp.name), edit=True)
+        self.game = games.get("poe2")
+        for act, zones in (("1", ("G1_town", "G1_4")), ("2", ("G2_town", "G2_3", "G2_13", "Abyss_Hub")), ("4", ("G4_8a",))):
+            self.maps.update("poe2", act, {"pins": {z: [0.5, 0.5] for z in zones}})
+        self.rec = {}
+
+    def go(self, zone, *reached, game="poe2", rec=None):
+        rec = self.rec if rec is None else rec
+        z = self.game.lookup(zone) if zone else None
+        rec["state"] = {"game": game, "zone": z, "act_reached": {str(a): 1.0 for a in reached}}
+        self.maps.place(rec)
+        m = rec["map"]
+        return m and (m["act"], m["zone"], m["here"], m["end"])
+
+    def test_on_a_pin(self):
+        self.assertEqual(self.go("G1_4", 1), (1, "G1_4", True, False))
+        self.assertEqual(self.go("G2_town", 1, 2), (2, "G2_town", True, False))
+        self.assertEqual(self.go("G1_town", 1, 2), (1, "G1_town", True, False))        # back to an earlier act
+
+    def test_another_layout_uses_the_same_pin(self):
+        self.assertEqual(self.go("G2_3a", 1, 2), (2, "G2_3", True, False))
+        self.assertEqual(self.go("G4_8b", 1, 4), (4, "G4_8a", True, False))
+
+    def test_somewhere_off_the_map_keeps_the_last_place(self):
+        self.go("G2_3", 1, 2)
+        for zone in ("HideoutBlankAbyss", "G2_10_2", "Abyss_Depths1"):                 # hideout, no icon, league area
+            self.assertEqual(self.go(zone, 1, 2), (2, "G2_3", False, False), zone)
+        self.assertEqual(self.go("G2_13", 1, 2), (2, "G2_13", True, False))            # a trial with a pin
+
+    def test_last_place_unknown_is_the_town_of_the_furthest_act(self):
+        self.assertEqual(self.go("HideoutBlankAbyss", 1, 2), (2, "G2_town", False, False))
+        self.go("G1_4", 1)
+        self.assertEqual(self.go("G2_10_2", 1, 2), (2, "G2_town", False, False))       # new act, zone without an icon
+        self.assertEqual(self.go("HideoutBlankAbyss", 1, 3, rec={}), (3, None, False, False))    # town not placed
+
+    def test_beyond_the_campaign(self):
+        self.go("G2_3", 1, 2)
+        self.assertTrue(self.go("HideoutBlankAbyss", 1, 2, 6, 7)[3])
+        self.assertTrue(self.go("Abyss_Hub", 1, 2, 6, 7)[3])                           # its Act 2 pin is for the campaign
+        self.assertTrue(self.go("G_Endgame_Town", 1, 2, 6)[3])                         # before the first map
+        self.assertEqual(self.go("Abyss_Hub", 1, 2), (2, "Abyss_Hub", True, False))
+        self.assertEqual(self.go("G1_4", 1, 2, 6, 7), (1, "G1_4", True, False))        # back to help a friend
+
+    def test_the_hub_keeps_the_place_after_a_restart(self):
+        state = Path(self.tmp.name) / "hub_state.json"
+        hide = {"game": "poe2", "zone": self.game.lookup("HideoutBlankAbyss"), "act_reached": {"1": 1.0, "2": 2.0}}
+        place = {"act": 2, "zone": "G2_3", "here": False, "end": False}
+        state.write_text(json.dumps({"players": {"Kolby": {"name": "Kolby", "state": hide, "map": place}}}), encoding="utf-8")
+        hub = hub_mod.Hub(0, state, maps_dir=Path(self.tmp.name))
+        self.assertEqual(hub.players["Kolby"]["map"], place)
+
+    def test_new_character_other_game_and_no_zone(self):
+        self.go("G2_3", 1, 2)
+        self.assertEqual(self.go(None, 1, 2), (2, "G2_3", True, False))                # nothing new: unchanged
+        self.assertEqual(self.go("HideoutBlankAbyss"), (1, "G1_town", False, False))   # new character: starts over
+        self.assertIsNone(self.go("G2_3", 1, game="poe1"))
+        self.assertIsNone(self.go(None, rec={}))
+
+
 class RoutesTest(unittest.IsolatedAsyncioTestCase):
     async def start(self, edit: bool):
         from aiohttp.test_utils import TestClient, TestServer
