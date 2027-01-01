@@ -63,5 +63,5 @@ Key conventions:
 
 - Path of Exile 2 **1.0** data is in (export 1.0.1.2.2, Dec 29, 2026): six acts, no Interludes. After a game patch, run `tools/build_poe2_data.py`, then copy `zones_poe2.json` + `endgame_poe2.json` to every agent PC.
 - A real PoE 2 `Client.txt` was checked on Dec 3: formats match PoE 1 (English client). The French client's lines are supported too (`tests/test_french.py`).
-- `main` is ahead of the last release (v0.2.0): see `CONTEXT.md` §0. The player PCs need a new agent for the PoE 2 1.0 data and the French client.
+- Last release: v0.3.0 (Dec 31, 2026), see `CONTEXT.md` §0. The player PCs need its agent for the PoE 2 1.0 data and the French client.
 - To build: leveling guide phase 3 (issue #6). To check: the Dec 11 LAN logs, a full real French log, sounds on real phones. Details in `CONTEXT.md` §9.

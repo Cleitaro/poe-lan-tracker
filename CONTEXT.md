@@ -2,21 +2,18 @@
 
 > **Starting a new conversation:** open the repository folder (`git pull` first) in Claude Code. It reads `CLAUDE.md` by itself; ask it to read this file too, then say which feature you want. The code on `main` is the source of truth. This file explains the what, why and how.
 
-## 0. Where things stand (Dec 31, 2026)
+## 0. Where things stand (Jan 1, 2027)
 
 - **Used for real once:** the PoE 2 1.0 launch LAN on Dec 11, 2026. The user's verdict: it "worked pretty well".
-- **Last release:** v0.2.0 (Dec 6). The user asked for **no new release for now**.
-- **On `main` but not released yet:**
+- **Last release:** v0.3.0 (Dec 31, 2026). `main` has nothing newer, apart from these notes. New since v0.2.0:
   - PoE 2 1.0 data: Acts 5–6, Conquerors league (#10, §7d)
   - French client (#11, §4)
   - `/classic` removed (#12)
   - sounds on any screen (#13, §7f)
   - per-player sounds (#14, §7g)
   - fix for partied players' cards swapping characters (#15, §4)
-  - world map editor and the six maps (#17, §7h)
-  - world map page `/map` (#18, §7h)
-  - map banners and the TV's World map scene (§7h; its PR may still be open)
-- **To get these on the LAN PCs:** update and restart the hub for all of them. The player PCs also need a new agent (`poe-agent.exe` or the files) for the PoE 2 data and the French client.
+  - world map: editor and the six maps (#17), `/map` page (#18), banners and the TV scene (#19) (§7h)
+- **To get these on the LAN PCs:** update and restart the hub for all of them (copy `hub_state.json`, `sounds/` and `guides/` over). The player PCs also need the new agent (`poe-agent.exe` or the files) for the PoE 2 data and the French client. The v0.3.0 `.exe` was built by GitHub and not run on a Windows PC yet.
 - **Only open issue:** #6, leveling guide phase 3. Everything left to do or check is in §9; how to add a feature is in §11.
 
 ## 1. What it is
